@@ -1,8 +1,10 @@
 <!doctype html>
-<!-- Muhasebecim 1.0.0, https://github.com/lburak58/Muhasebecim -->
+<!-- Muhasebecim 1.0.1, https://github.com/lburak58/Muhasebecim -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Nx+XKghHujg6Ws30p3zWKqQVNUpD6UkQgvK2s1LkH58=' 'sha256-FyKhy6niM6++0f0SjrFeTvRn3RQwEXxCiJ3/A7BbFHg='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhasebecim</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='18' rx='2' fill='%2317352c'/%3E%3Cpath d='M7 14h11M7 19h7' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M23 7v18' stroke='%23fff' stroke-width='1.5' stroke-dasharray='2 2'/%3E%3C/svg%3E">
@@ -590,7 +592,7 @@ dialog::backdrop{background:rgba(18,38,31,.5)}
 <div class="kabuk" id="kabuk">
 <aside class="menu" id="menu">
   <div class="menu-ust">
-    <div><h1 title="Sürüm 1.0.0">Muhasebecim</h1><p class="firma" id="firmaAdi"></p></div>
+    <div><h1 title="Sürüm 1.0.1">Muhasebecim</h1><p class="firma" id="firmaAdi"></p></div>
     <button class="dgm" id="menuDaralt"><svg class="i" aria-hidden="true"><use href="#i-daralt"/></svg></button>
   </div>
   <nav id="gezin" aria-label="Sayfalar"></nav>
@@ -1314,6 +1316,7 @@ const KUMELER=['kayitlar','notlar','cariler','hareketler','urunler','stoklar','k
 
 const bosVeri=()=>({ayar:{firma:'',adres:'',telefon:'',vergiDairesi:'',vergiNo:'',iban:'',eldeki:0,kurlar:{},kurOto:true,kurTur:'alis',g:0,sifre:{acik:false,g:0}},...Object.fromEntries(KUMELER.map(k=>[k,[]]))});
 /* Dosya imzası ve tarayıcı anahtarları uygulamanın ilk adını taşır. Değişirse eski kayıtlar ve yedekler açılmaz. */
+const KURKAYNAK=['TCMB','Avrupa Merkez Bankası','TCMB, ikinci kaynakla karşılaştırılamadı'];
 const UYGULAMA=/^cek-senet-takip(-\d+)?$/,SURUM=6;
 /* Dosya ya da yedek metnini okur. Tek bir bozuk kayıtta bile durur, çünkü eksik okunan veri
    geri yazılırsa kayıt kaybolur. */
@@ -1376,7 +1379,7 @@ function coz(metin){
     for(const k of kayitlar){const al=yon(k)==='alinan';k.hesap=tlHesabi(k,al?gelenFirma(k):k.verilen);k.ciroHesap=al?tlHesabi(k,k.verilen):null}
   }
   const a=v.ayar||{},s=a.sifre||{},kr=a.kurlar||{};
-  const kurlar=Object.fromEntries(PARALAR.slice(1).filter(d=>kr[d]&&kurSayi(kr[d].kur)&&tarihGecerli(kr[d].tarih)).map(d=>[d,{kur:kr[d].kur,tarih:kr[d].tarih,kaynak:yazi(kr[d].kaynak),z:Number(kr[d].z)||0}]));
+  const kurlar=Object.fromEntries(PARALAR.slice(1).filter(d=>kr[d]&&kurSayi(kr[d].kur)&&tarihGecerli(kr[d].tarih)).map(d=>[d,{kur:kr[d].kur,tarih:kr[d].tarih,kaynak:KURKAYNAK.includes(kr[d].kaynak)?kr[d].kaynak:'',z:Number(kr[d].z)||0}]));
   return {ayar:{firma:yazi(a.firma),adres:yazi(a.adres),telefon:yazi(a.telefon),vergiDairesi:yazi(a.vergiDairesi),vergiNo:yazi(a.vergiNo),iban:yazi(a.iban),eldeki:kurSayi(a.eldeki),kurlar,kurOto:a.kurOto!==false,kurTur:a.kurTur==='satis'?'satis':'alis',g:Number(a.g)||0,sifre:{acik:!!s.acik,g:Number(s.g)||0}},kayitlar,notlar,cariler,hareketler,urunler,stoklar,kasalar,islemler,duzenliler,belgeler,depolar};
 }
 /* Adın sonundaki sayı sürümle artar: yeni alanları tanımayan eski kopya bu veriyi açamaz, dolayısıyla eksik geri yazamaz. */
@@ -2770,7 +2773,7 @@ function cariSuz(l){
   const ara=sade(cr.ara).split(/\s+/).filter(Boolean);
   return l.filter(x=>(!cr.durum||(cr.durum==='borclu'?x.bakiye>0:cr.durum==='alacakli'?x.bakiye<0:x.gecen>0))&&ara.every(a=>sade([x.ad,x.kart?.telefon,x.kart?.vergiNo].join(' ')).includes(a)));
 }
-const kutular=l=>`<div class="kutular">${l.map(([ad,deger,alt,sinif])=>`<div><span>${ad}</span><b class="${sinif||''}">${deger}</b>${alt?`<small>${alt}</small>`:''}</div>`).join('')}</div>`;
+const kutular=l=>`<div class="kutular">${l.map(([ad,deger,alt,sinif])=>`<div><span>${esc(ad)}</span><b class="${sinif||''}">${esc(deger)}</b>${alt?`<small>${esc(alt)}</small>`:''}</div>`).join('')}</div>`;
 const bakiyeSinif=b=>b>0?'alinan':b<0?'verilen':'';
 const bakiyeAnlam=b=>b>0?'Firma bize borçlu':b<0?'Biz firmaya borçluyuz':'Borç, alacak kapalı';
 const cariKutulari=(l,kurlar)=>{const t=cariToplam(l,kurlar),f=t.alacagimiz-t.borcumuz,g=y=>l.filter(x=>y*x.bakiye>0).reduce((s,x)=>s+Math.round(x.gecen*cariDeger(x,kurlar)/x.bakiye),0),alt=(n,p)=>[n&&'Vadesi geçen '+tutarYaz(n),p.length&&p.map(d=>para(d,d.tutar)).join(', ')+' dahil'].filter(Boolean).join('<br>');return kutular([['Firmalardan alacağımız',tutarYaz(t.alacagimiz),alt(g(1),t.alacakDoviz),'alinan'],['Firmalara borcumuz',tutarYaz(t.borcumuz),alt(g(-1),t.borcDoviz),'verilen'],['Fark',tutarYaz(f),'Alacağımızdan borcumuz çıkınca, TL']])};
@@ -3615,7 +3618,7 @@ async function yedekYukle(dsy){
 /* ---- Parola ayarı ---- */
 function parolaCiz(){
   $('#aParolaMetin').textContent=kilit?'Kayıtlar, veri dosyası, yedekler ve fotoğraflar parolayla şifreleniyor. Uygulama her açılışta parolayı sorar. Parola unutulursa kayıtlar açılamaz.'
-    :'Parola koyunca kayıtlar, veri dosyası, yeni yedekler ve fotoğraflar şifrelenir, uygulama her açılışta parolayı sorar. Veri dosyasını kullanan herkes aynı parolayı girer. Parola unutulursa kayıtlar açılamaz, kurtarma yolu yoktur.';
+    :'Parola koyunca kayıtlar, veri dosyası, yeni yedekler ve fotoğraflar şifrelenir, uygulama her açılışta parolayı sorar. Veri dosyasını kullanan herkes aynı parolayı girer. Parola unutulursa kayıtlar açılamaz, kurtarma yolu yoktur. Parola yokken bu Windows hesabını kullanan herkes ve aynı tarayıcıda açılan başka bir yerel HTML dosyası kayıtları okuyabilir.';
   $('#lpYeni').textContent=kilit?'Yeni parola':'Parola';$('#parolaKoy').textContent=kilit?'Parolayı değiştir':'Parola koy';
   $('#parolaKilitle').hidden=$('#parolaKaldir').hidden=!kilit;$('#pYeni').value=$('#pTekrar').value='';
 }

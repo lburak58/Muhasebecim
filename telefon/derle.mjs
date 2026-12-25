@@ -3,25 +3,22 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {ETIKET, etiket, politika} from '../csp.mjs';
 const yol = p => fileURLToPath(new URL(p, import.meta.url));
 const kaynak = process.argv[2] ? process.argv[2] : yol('../Muhasebecim.html'), cikti = yol('./yayin/');
 const ozet = (m, k = 'base64') => createHash('sha256').update(m).digest(k);
 let h = fs.readFileSync(kaynak, 'utf8').replace(/\r\n/g, '\n');
-const betikler = [...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${ozet(m[1])}'`);
-const adresler = [...new Set([...h.match(/const KURADRES=\{.*\}/)[0].matchAll(/https:\/\/[^/']+/g)].map(m => m[0]))];
-const csp = [`default-src 'none'`, `script-src ${betikler.join(' ')}`, `style-src 'unsafe-inline'`, `img-src 'self' blob: data:`, `connect-src 'self' blob: ${adresler.join(' ')}`,
-  `manifest-src 'self'`, `worker-src 'self'`, `base-uri 'none'`, `form-action 'none'`].join('; ');
 const degis = (a, b) => { if (h.split(a).length !== 2) throw new Error('Bir kez bulunmadı: ' + a); h = h.replace(a, () => b); };
-degis('<meta name="viewport" content="width=device-width, initial-scale=1">', `<meta http-equiv="Content-Security-Policy" content="${csp}">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+degis('<meta name="viewport" content="width=device-width, initial-scale=1">', `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="Muhasebecim">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="simge-180.png">`);
+if (!ETIKET.test(h)) throw new Error('Güvenlik politikası yok.');
+h = h.replace(ETIKET, () => etiket(politika(h, {kendi: true})));
 fs.mkdirSync(cikti, {recursive: true});
 const bildirge = JSON.stringify({name: 'Muhasebecim', short_name: 'Muhasebecim', lang: 'tr', id: './', start_url: './', scope: './', display: 'standalone', background_color: '#e9eeeb', theme_color: '#17352c',
   icons: [192, 512].map(b => ({src: `simge-${b}.png`, sizes: `${b}x${b}`, type: 'image/png', purpose: 'any maskable'}))}, null, 1);
@@ -39,4 +36,4 @@ addEventListener('fetch',e=>{
 `;
 fs.writeFileSync(cikti + 'index.html', h); fs.writeFileSync(cikti + 'manifest.webmanifest', bildirge); fs.writeFileSync(cikti + 'sw.js', sw);
 fs.writeFileSync(cikti + 'robots.txt', 'User-agent: *\nDisallow: /\n'); fs.writeFileSync(cikti + '.nojekyll', '');
-console.log('yayin hazır, sürüm ' + surum + ', ' + h.length + ' karakter, ' + betikler.length + ' betik');
+console.log('yayin hazır, sürüm ' + surum + ', ' + h.length + ' karakter');

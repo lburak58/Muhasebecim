@@ -1,13 +1,18 @@
-# Kayıt içerebilecek dosyalar depoya girmez
-*.json
-*.csv
-*.xls
-*.xlsx
-*.pdf
-*.ics
-*.xml
-*.zip
-
-# Üretilen telefon sürümü ve eski sürümler
-telefon/yayin/
-eski/
+# Yalnız aşağıda adı geçen dosyalar depoya girer. Kayıt, yedek, fotoğraf ya da çıktı klasöre düşse de eklenmez.
+/*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/Muhasebecim.html
+!/csp.mjs
+!/gorseller/
+!/telefon/
+!/test/
+/gorseller/*
+!/gorseller/*.png
+/telefon/*
+!/telefon/derle.mjs
+!/telefon/simge*
+/test/*
+!/test/*.test.mjs

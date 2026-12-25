@@ -744,3 +744,21 @@ test('toplu aktarma: firma, ürün, çek ve senet', () => {
   const k = dene('kayitlar', [['Alınan Çek', '2026-12-01', '2027-01-15', '100', 'Ziraat', '', '', 'Işık', 1000, 'TL', '', ''], ['Verilen Senet', '', '15.02.2027', '', '', 'Demir', '', '', '500,25', '', '', ''], ['Çek', '', '15.02.2027', '', '', '', '', '', 5, '', '', ''], ['Alınan Çek', '', '15.02.2027', '', '', '', '', 'A', 5, 'USD', '', '']]);
   assert.equal(k[0].veri.tutar, 100000); assert.equal(k[1].veri.tur, 'verilen-senet'); assert.equal(k[1].veri.verilme, B); assert.match(k[2].hata, /Tür/); assert.match(k[3].hata, /Kur yok/);
 });
+
+test('güvenlik politikası güncel, yabancı betiğe ve adrese kapalı', async () => {
+  const { politika, ETIKET } = await import('../csp.mjs');
+  const html = fs.readFileSync(process.env.DOSYA || new URL('../Muhasebecim.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const p = html.match(ETIKET)[0].match(/content="([^"]*)"/)[1];
+  assert.equal(p, politika(html), 'node csp.mjs çalıştırılmalı');
+  assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<script'));
+  assert.match(p, /default-src 'none'/);
+  assert.doesNotMatch(p.match(/script-src [^;]*/)[0], /unsafe|http|\*/);
+  assert.equal(p.match(/connect-src [^;]*/)[0], 'connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev');
+  assert.doesNotMatch(html, /<[a-z][^>`]*\son[a-z]+=/i); // satır içi olay yok
+});
+
+test('dosyadan gelen kur kaynağı yalnız bilinen adlardan biri olabilir', () => {
+  const oku = kaynak => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-6', surum: 6, ayar: { kurlar: { USD: { kur: 500000, tarih: '2026-12-25', kaynak, z: 1 } } }, kayitlar: [] })).ayar.kurlar.USD.kaynak;
+  assert.equal(oku('TCMB'), 'TCMB');
+  assert.equal(oku('<img src=x onerror=alert(1)>'), '');
+});

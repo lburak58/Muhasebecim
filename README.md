@@ -2,9 +2,9 @@
 
 Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını ve kasasını takip ettiği bir ön muhasebe programıdır. Tek bir HTML dosyasından ibarettir. Uygulama kurulmaz, üyelik açılmaz. Dosyaya çift tıklayınca tarayıcıda açılır ve internet yokken de çalışır.
 
-[Muhasebecim 1.0.0'ı indir (Muhasebecim.html)](https://github.com/lburak58/Muhasebecim/releases/download/v1.0.0/Muhasebecim.html)
+[Muhasebecim 1.0.1'i indir (Muhasebecim.html)](https://github.com/lburak58/Muhasebecim/releases/download/v1.0.1/Muhasebecim.html)
 
-Sürüm notları [1.0.0 sayfasında](https://github.com/lburak58/Muhasebecim/releases/tag/v1.0.0).
+Sürüm notları [1.0.1 sayfasında](https://github.com/lburak58/Muhasebecim/releases/tag/v1.0.1).
 
 ![Genel bakış sayfası](gorseller/genel-bakis.png)
 
@@ -28,6 +28,16 @@ Kayıtlar tarayıcınızın içinde durur, hiçbir sunucuya gönderilmez. Veri d
 Silinen kayıtlar "Silinen kayıtlar" bölümünden geri alınır. İsterseniz parola koyabilirsiniz: kayıtlar, veri dosyası, yeni yedekler ve fotoğraflar AES-GCM ile şifrelenir. Parolayı unutursanız kayıtlar açılamaz.
 
 ![Veri dosyası, fotoğraf klasörü ve yedek ayarları](gorseller/yedek.png)
+
+## Gizlilik ve güvenlik
+
+Programın sunucusu, üyeliği ve kullanım takibi yoktur. İndirdiğiniz dosya boş gelir. Yazdıklarınız kendi bilgisayarınızda kalır, programı yapan ya da indiren başka biri onları göremez.
+
+Program kendi başına yalnız iki kur adresine bağlanır ve onlara kayıt göndermez. Geçmiş tarihli bir kur istendiğinde o gün adrese yazılır. Dosyanın içindeki güvenlik politikası tarayıcıya başka adreslere veri göndermeyi ve yabancı kod çalıştırmayı yasaklar. "WhatsApp'ta aç" ya da "E-posta yaz" düğmesine basarsanız hatırlatma metni ve alıcı o uygulamaya geçer.
+
+Parola koymadığınız sürece aynı Windows hesabını kullanan kişiler kayıtları açabilir. Aynı tarayıcıda açılan başka bir yerel HTML dosyası da onları okuyabilir. Bilgisayarı paylaşıyorsanız ya da veri dosyasını ortak klasörde tutuyorsanız "Ayarlar ve yedek" altından parola koyun.
+
+GitHub'da soru ya da hata yazarken veri dosyanızı, yedeğinizi ve gerçek kayıtların görüntüsünü eklemeyin. Orada yazılanları herkes görür.
 
 ## Çek ve senet
 
@@ -139,8 +149,13 @@ Program resmî defter tutmaz, e-Fatura ya da beyanname göndermez ve bankaya can
 
 ## Geliştirme
 
-Programın tamamı `Muhasebecim.html` içindedir, dışarıdan kütüphane yüklemez. Hesaplama testleri Node.js ile çalışır:
+Programın tamamı `Muhasebecim.html` içindedir, dışarıdan kütüphane yüklemez. Betiği değiştirince önce güvenlik politikasını yenileyin, sonra testleri çalıştırın:
 
 ```
+node csp.mjs
 node --test test/cekirdek.test.mjs
 ```
+
+## Lisans
+
+[MIT lisansı](LICENSE) ile dağıtılır. Kullanabilir, değiştirebilir ve dağıtabilirsiniz, lisans metni kopyalarda kalmalıdır.
