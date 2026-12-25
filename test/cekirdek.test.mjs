@@ -190,7 +190,7 @@ test('ilk sürümün verisi açılır, ödemeler dosyada korunur, daha yeni veri
   const v = { ayar: ayar(), ...kume({ kayitlar: [kayit({ odemeler: [odeme(400, '2026-12-10', { aciklama: 'havale' })], onceki: { durum: 'banka', tarih: '' } })] }) };
   assert.deepEqual(duz(C.coz(C.paketle(v))), v);
   assert.equal(JSON.parse(C.paketle(v)).uygulama === 'cek-senet-takip', false); // ilk sürüm bu dosyayı açmamalı
-  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-9', surum: 9, kayitlar: [] })), /daha yeni/);
+  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-10', surum: 10, kayitlar: [] })), /daha yeni/);
   for (const o of [[odeme(-5)], [odeme(100001)], [odeme(1, '2026-13-01')], 'x', [null]])
     assert.throws(() => C.coz(C.paketle({ ...v, kayitlar: [kayit({ odemeler: o })] })), /1\. kayıt bozuk/, JSON.stringify(o));
 });
@@ -807,7 +807,7 @@ test('personel kaydı dosyada korunur, bozuğu reddedilir', () => {
 
 test('personel girilene kadar dosya önceki biçimde kalır', async () => {
   const bos = { ayar: ayar(), ...kume() }, dolu = { ayar: ayar(), ...kume({ personeller: [kisi('1', 'A', 'B', 'Ofis')] }) }, kilit = await C.kilitYap('deneme', 1);
-  for (const [v, n] of [[bos, 6], [dolu, 8], [{ ...dolu, personeller: [{ ...dolu.personeller[0], silindi: true }] }, 8]]) {
+  for (const [v, n] of [[bos, 6], [dolu, 9], [{ ...dolu, personeller: [{ ...dolu.personeller[0], silindi: true }] }, 9]]) {
     const m = C.paketle(v), z = await C.zarfla(m, kilit);
     for (const x of [JSON.parse(m), JSON.parse(z)]) assert.deepEqual([x.surum, x.uygulama], [n, 'cek-senet-takip-' + n]);
     assert.equal(await C.zarfAc(C.zarfOku(z), kilit), m);
@@ -879,4 +879,20 @@ test('ayrılıp dönen personelin arada kalan ayları boş kalır', () => {
   const l = C.maasAra(maas(...A).maaslar, '2026-09', '2026-12');
   assert.deepEqual(duz(C.maasIsle(l, '2026-12', 38)), duz(l)); // tutar değişmeden kaydedince boşluk korunur
   assert.deepEqual(duz(C.maasIsle(l, '2026-12', 45)).slice(-2), [{ ay: '2026-10', tutar: 0 }, { ay: '2026-12', tutar: 45 }]);
+});
+
+test('kalıcı silinen personel geri gelmez, bilgisi veride kalmaz', () => {
+  const p = kisi('1', 'Ali', 'Kaya', 'Şantiye', { ...maas(['2026-10', 123456]), iban: 'TR330006100519786457841326', silindi: true, g: 5, iz: [{ z: 5, kim: 'Biri', ne: 'IBAN: boş → TR33' }] });
+  const yok = { ...kisi('1', '', '', ''), silindi: true, yok: true, g: 6 }, v = (...l) => ({ ayar: ayar(), ...kume({ personeller: l }) });
+  const sonrasi = { ...p, silindi: false, soyad: 'Kara', g: 99 };
+  for (const [a, b] of [[p, yok], [yok, p], [sonrasi, yok], [yok, sonrasi]]) assert.deepEqual(duz(C.birlestir(v(a), v(b)).personeller), duz([yok]));
+  assert.deepEqual(duz(C.birlestir(v(yok), v({ ...yok, g: 8 })).personeller).map(x => x.g), [8]);
+  const metin = C.paketle(C.birlestir(v(p), v(yok)));
+  assert.doesNotMatch(metin, /Ali|Kaya|TR33|123456|Biri/);
+  assert.deepEqual(duz(C.coz(metin).personeller), duz([yok]));
+  // işaretli kayda sonradan eklenmiş bilgi okunurken atılır
+  assert.deepEqual(duz(C.coz(JSON.stringify({ ...JSON.parse(metin), personeller: [{ ...p, yok: true, g: 6 }] })).personeller), duz([yok]));
+  assert.throws(() => C.coz(JSON.stringify({ ...JSON.parse(metin), personeller: [{ ...yok, yok: 1 }] })), /1\. personel bozuk/);
+  assert.notEqual(C.imza(v(p)), C.imza(v(yok))); // değişiklik veri dosyasına yazılır
+  assert.deepEqual(duz(C.maasAylari(v(yok), '2026-12-01')), []);
 });

@@ -3,7 +3,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WYzY4EVXoKGRld9Af+EyByBbz/2p4H3KmeR8v8THktg=' 'sha256-VE3So7i8ALRrE744HgDveidb3xeJnOoKsTqpGpV+Hww='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tgPF7vFPvEsJc6NU1Scyoc17HJQM5fWASg43H9gXjS0=' 'sha256-vsXHnT5ZZjyGty0YkIVmBjPQ980iAuov9cPtF+9J0ds='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhasebecim (taslak)</title>
@@ -94,6 +94,7 @@ kbd{font:12px/1.3 var(--govde);border:1px solid var(--cizgi2);border-radius:4px;
 .personel th:nth-child(1){width:26%}.personel th:nth-child(2){width:20%}.personel th:nth-child(4){width:16%}.personel th:nth-child(5){width:90px}
 .ayrilan th:nth-child(4){width:13%}.ayrilan th:nth-child(5){width:14%}.ayrilan th:nth-child(6){width:90px}
 .sekme .ayri{margin-left:auto}
+#silinenler li span{flex:1}
 .sekme small{font:400 13px/1 var(--govde);margin-left:5px}
 
 /* Genel bakış */
@@ -1357,7 +1358,7 @@ const KUMELER=['kayitlar','notlar','cariler','hareketler','urunler','stoklar','k
 const bosVeri=()=>({ayar:{firma:'',adres:'',telefon:'',vergiDairesi:'',vergiNo:'',iban:'',eldeki:0,kurlar:{},kurOto:true,kurTur:'alis',g:0,sifre:{acik:false,g:0}},...Object.fromEntries(KUMELER.map(k=>[k,[]]))});
 /* Dosya imzası ve tarayıcı anahtarları uygulamanın ilk adını taşır. Değişirse eski kayıtlar ve yedekler açılmaz. */
 const KURKAYNAK=['TCMB','Avrupa Merkez Bankası','TCMB, ikinci kaynakla karşılaştırılamadı'];
-const UYGULAMA=/^cek-senet-takip(-\d+)?$/,SURUM=8;
+const UYGULAMA=/^cek-senet-takip(-\d+)?$/,SURUM=9;
 /* Dosya ya da yedek metnini okur. Tek bir bozuk kayıtta bile durur, çünkü eksik okunan veri
    geri yazılırsa kayıt kaybolur. */
 function coz(metin){
@@ -1393,7 +1394,7 @@ function coz(metin){
   const kume=(ad,baslik,oku)=>(Array.isArray(v[ad])?v[ad]:[]).map((x,i)=>{
     const y=x&&dolu(x.id)&&Number.isFinite(x.g)?oku(x):null;
     if(!y) throw new Error('Dosyadaki '+(i+1)+'. '+baslik+' bozuk.');
-    return {id:x.id,...y,iz:izOku(x),silindi:!!x.silindi,g:x.g};
+    return {id:x.id,...y,iz:y.yok?[]:izOku(x),silindi:!!(y.yok||x.silindi),g:x.g};
   });
   const cariler=kume('cariler','firma kartı',c=>dolu(c.ad)&&{ad:c.ad,telefon:yazi(c.telefon),eposta:yazi(c.eposta),vergiDairesi:yazi(c.vergiDairesi),vergiNo:yazi(c.vergiNo),adres:yazi(c.adres),aciklama:yazi(c.aciklama)});
   const kalemTamam=k=>k&&dolu(k.ad)&&tam(k.miktar,1)&&tam(k.fiyat)&&oran(k.iskonto)&&oran(k.kdv);
@@ -1413,7 +1414,7 @@ function coz(metin){
   const urunler=kume('urunler','ürün',u=>dolu(u.ad)&&{ad:u.ad,kod:yazi(u.kod),birim:yazi(u.birim),kdv:oran(u.kdv)?u.kdv:0,fiyat:kurSayi(u.fiyat),enAz:kurSayi(u.enAz),aciklama:yazi(u.aciklama)});
   const stoklar=kume('stoklar','stok hareketi',s=>Object.hasOwn(STOKTUR,s.tur)&&dolu(s.urun)&&tarihGecerli(s.tarih)&&tam(s.miktar,s.tur==='sayim'?0:1)&&(s.tur!=='transfer'||yazi(s.depo)!==yazi(s.hedef))&&{urun:s.urun,tur:s.tur,tarih:s.tarih,miktar:s.miktar,fiyat:kurSayi(s.fiyat),depo:yazi(s.depo),hedef:s.tur==='transfer'?yazi(s.hedef):'',aciklama:yazi(s.aciklama),z:Number(s.z)||0});
   const maasTamam=p=>p.maaslar===undefined?tam(p.maas):Array.isArray(p.maaslar)&&p.maaslar.every((m,i,l)=>m&&typeof m.ay==='string'&&tarihGecerli(m.ay+'-01')&&tam(m.tutar)&&(!i||l[i-1].ay<m.ay));
-  const personeller=kume('personeller','personel',p=>dolu(p.ad)&&dolu(p.bolum)&&maasTamam(p)&&{ad:p.ad,soyad:yazi(p.soyad),bolum:p.bolum,meslek:yazi(p.meslek),iban:yazi(p.iban),maaslar:p.maaslar?p.maaslar.map(m=>({ay:m.ay,tutar:m.tutar})):p.maas?[{ay:gunYaz(new Date(izOku(p)[0]?.z||p.g)).slice(0,7),tutar:p.maas}]:[],ayrilma:gun(p.ayrilma)});
+  const personeller=kume('personeller','personel',p=>p.yok===true?PERSONELBOS:dolu(p.ad)&&dolu(p.bolum)&&maasTamam(p)&&{ad:p.ad,soyad:yazi(p.soyad),bolum:p.bolum,meslek:yazi(p.meslek),iban:yazi(p.iban),maaslar:p.maaslar?p.maaslar.map(m=>({ay:m.ay,tutar:m.tutar})):p.maas?[{ay:gunYaz(new Date(izOku(p)[0]?.z||p.g)).slice(0,7),tutar:p.maas}]:[],ayrilma:gun(p.ayrilma)});
   if(!(v.surum>=5)){
     // Önceki biçimde dövizli çek firmanın TL hesabına işlerdi. Carisi tutulmaya başlanmış firmalarda öyle kalır ki bakiye kendiliğinden değişmesin.
     const tutulan=new Set(hareketler.filter(h=>!h.silindi).map(h=>firmaAnahtar(h.firma)));
@@ -1425,10 +1426,12 @@ function coz(metin){
   return {ayar:{firma:yazi(a.firma),adres:yazi(a.adres),telefon:yazi(a.telefon),vergiDairesi:yazi(a.vergiDairesi),vergiNo:yazi(a.vergiNo),iban:yazi(a.iban),eldeki:kurSayi(a.eldeki),kurlar,kurOto:a.kurOto!==false,kurTur:a.kurTur==='satis'?'satis':'alis',g:Number(a.g)||0,sifre:{acik:!!s.acik,g:Number(s.g)||0}},kayitlar,notlar,cariler,hareketler,urunler,stoklar,kasalar,islemler,duzenliler,belgeler,depolar,personeller};
 }
 /* Adın sonundaki sayı sürümle artar: yeni alanları tanımayan eski kopya bu veriyi açamaz, dolayısıyla eksik geri yazamaz. */
-/* 8. biçim personeli getirdi (7 yalnız taslaklarda kaldı). Personel girilene kadar 6. biçim yazılır, o veriyi 1.1.0 da açar. */
+/* 9. biçim personeli getirdi (7 ve 8 yalnız taslaklarda kaldı). Personel girilene kadar 6. biçim yazılır, o veriyi 1.1.0 da açar. */
 const paketSurumu=v=>v.personeller?.length?SURUM:6;
 const paketle=v=>JSON.stringify({uygulama:'cek-senet-takip-'+paketSurumu(v),surum:paketSurumu(v),ayar:v.ayar,...Object.fromEntries(KUMELER.map(k=>[k,v[k]||[]]))},null,1);
 /* İki veri kümesini birleştirir; aynı kaydın son değiştirilen hali kalır, değişiklik geçmişleri ise toplanır. */
+/* Kalıcı silinen personelden yalnız kimliği kalır. Kayıt bütünüyle kaldırılsa veri dosyası, telefon ya da eski bir yedek onu geri getirirdi. */
+const PERSONELBOS={ad:'',soyad:'',bolum:'',meslek:'',iban:'',maaslar:[],ayrilma:'',yok:true};
 function izBirlestir(a=[],b=[]){
   const m=new Map();
   for(const x of [...a,...b]) m.set(x.z+'|'+x.kim+'|'+x.ne,x);
@@ -1438,6 +1441,7 @@ function kumeBirlestir(a=[],b=[]){
   const m=new Map();
   for(const k of [...a,...b]){
     const v=m.get(k.id);if(!v){m.set(k.id,k);continue}
+    if(v.yok||k.yok){m.set(k.id,!k.yok||v.yok&&v.g>=k.g?v:k);continue} // kalıcı silme her değişiklikten üstündür
     const son=k.g>v.g?k:v,iz=v===k?k.iz||[]:izBirlestir(v.iz,k.iz);
     m.set(k.id,iz.length>(son.iz||[]).length?{...son,iz}:son);
   }
@@ -2496,7 +2500,7 @@ function kayitYaz(k){
 const kayitBul=id=>VERI.kayitlar.find(k=>k.id===id);
 /* Cari hareket, firma kartı, ürün ve stok hareketi yazar. */
 function yaz(kume,x){
-  const l=VERI[kume],i=l.findIndex(y=>y.id===x.id),eski=l[i];
+  const l=VERI[kume],i=l.findIndex(y=>y.id===x.id),eski=l[i];if(eski?.yok) return eski;
   x={...x,g:Math.max(Date.now(),eski?eski.g+1:0)};
   const ne=farklar(kume,eski,x).join('. ');
   x.iz=izBirlestir(eski?eski.iz:[],ne?[{z:x.g,kim:kullanici(),ne}]:[]);
@@ -2505,7 +2509,7 @@ function yaz(kume,x){
 }
 function kumeSil(kume,x,metin){yaz(kume,{...x,silindi:true});bildir(metin,'Geri al',()=>yaz(kume,{...VERI[kume].find(y=>y.id===x.id),silindi:false}),8000)}
 /* Not dışındaki kayıtların sayısı; hepsi verilirse silinenler de sayılır. */
-const kayitSayisi=hepsi=>KUMELER.filter(k=>k!=='notlar').reduce((s,k)=>s+VERI[k].filter(x=>hepsi||!x.silindi).length,0);
+const kayitSayisi=hepsi=>KUMELER.filter(k=>k!=='notlar').reduce((s,k)=>s+VERI[k].filter(x=>hepsi?!x.yok:!x.silindi).length,0);
 function ayarYaz(o){VERI={...VERI,ayar:{...VERI.ayar,...o,g:Math.max(Date.now(),VERI.ayar.g+1)}};return sakla()}
 
 /* ---- Veri dosyası ---- */
@@ -3772,8 +3776,8 @@ const SILINEN={
   kasalar:k=>'Kasa ya da banka hesabı, '+k.ad,duzenliler:d=>'Düzenli ödeme, '+d.ad,depolar:d=>'Depo, '+d.ad,personeller:p=>'Personel, '+personelAd(p)
 };
 function silinenCiz(){
-  const l=Object.keys(SILINEN).flatMap(kume=>VERI[kume].filter(x=>x.silindi).map(x=>({kume,x}))).sort((a,b)=>b.x.g-a.x.g);
-  $('#silinenler').innerHTML=l.length?'<ul>'+l.map(({kume,x})=>`<li><span>${esc(SILINEN[kume](x))}</span><button class="d kucuk" data-kume="${kume}" data-geri="${esc(x.id)}">Geri al</button></li>`).join('')+'</ul>':'<p>Silinen kayıt yok.</p>';
+  const l=Object.keys(SILINEN).flatMap(kume=>VERI[kume].filter(x=>x.silindi&&!x.yok).map(x=>({kume,x}))).sort((a,b)=>b.x.g-a.x.g);
+  $('#silinenler').innerHTML=l.length?(l.some(y=>y.kume==='personeller')?'<p>Silinen personelin IBAN ve maaşı burada durur. Tamamen yok etmek için Kalıcı sil\'e basın.</p>':'')+'<ul>'+l.map(({kume,x})=>`<li><span>${esc(SILINEN[kume](x))}</span><button class="d kucuk" data-kume="${kume}" data-geri="${esc(x.id)}">Geri al</button>${kume==='personeller'?`<button class="d kucuk sil" data-yok="${esc(x.id)}">Kalıcı sil</button>`:''}</li>`).join('')+'</ul>':'<p>Silinen kayıt yok.</p>';
 }
 function ayarSekme(ad){
   for(const b of document.querySelectorAll('#ayarSekme button')) b.dataset.ayar===ad?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');
@@ -3893,7 +3897,7 @@ function pencereAc(o){
   }).join('');
   for(const a of o.alanlar){const e=$('#g-'+a.id);if(a.tip==='c') e.checked=!!a.deger;else if(a.tip!=='s') e.value=a.deger??'';e.disabled=!!a.kapali}
   formUydur(true);
-  $('#genelFormSil').hidden=!o.sil;$('#genelFormSil').textContent=o.silAd||'Sil';$('#genelFormKaydet').textContent=o.kaydetAd||'Kaydet';
+  $('#genelFormSil').hidden=!o.sil;$('#genelFormSil').textContent=o.silAd||'Sil';$('#genelFormKaydet').textContent=o.kaydetAd||'Kaydet';$('#genelFormKaydet').className='d '+(o.tehlike?'tehlike':'ana');
   $('#genelForm').showModal();$('#genelForm .pg').scrollTop=0;$('#g-'+(o.odak||o.alanlar.find(a=>!a.kapali).id)).focus();
 }
 const formDeger=()=>Object.fromEntries(gf.alanlar.map(a=>{const e=$('#g-'+a.id);return [a.id,e.closest('.alan').hidden?'':a.tip==='c'?e.checked:e.value.trim()]}));
@@ -4075,6 +4079,15 @@ function giderCiz(){
 }
 
 /* ---- Personel ---- */
+function personelYokEt(p){
+  const ad=personelAd(p);
+  pencereAc({baslik:'Personeli kalıcı sil',not:ad+' adlı kişinin adı, bölümü, mesleği, IBAN\'ı, maaşları ve değişiklik geçmişi silinir. Bu işlem geri alınamaz. Daha önce indirdiğiniz yedeklerde ve Excel dosyalarında bilgiler kalır.',kaydetAd:'Kalıcı sil',tehlike:true,
+    alanlar:[{id:'onay',ad:'Geri alınamayacağını biliyorum',tip:'c',tam:true}],
+    kaydet(x,h){if(!x.onay) h('onay','Silmek için bu kutuyu işaretleyin.');return ()=>{
+      VERI={...VERI,personeller:VERI.personeller.map(y=>y.id===p.id&&y.silindi?{id:y.id,...PERSONELBOS,iz:[],silindi:true,g:Math.max(Date.now(),y.g+1)}:y)};
+      sakla();silinenCiz();bildir(bulKume('personeller',p.id).yok?ad+' kalıcı olarak silindi':ad+' geri alınmış, silinmedi');
+    }}});
+}
 const ps={bolum:'',meslek:'',ara:'',ayrilan:false}; // bolum ve meslek adAnahtar değeridir, ayrilan açıkken yalnız ayrılanlar görünür
 function personelSuz(){
   const ara=sade(ps.ara).split(/\s+/).filter(Boolean);
@@ -4717,6 +4730,7 @@ $('#yedekFoto').onclick=()=>yedekIndir(true);
 $('#yedekYukle').onclick=()=>$('#yedekSec').click();
 $('#yedekSec').onchange=async e=>{const d=e.target.files[0];e.target.value='';if(d){await yedekYukle(d);silinenCiz()}};
 $('#silinenler').onclick=e=>{
+  const y=e.target.closest('[data-yok]');if(y) return personelYokEt(bulKume('personeller',y.dataset.yok));
   const b=e.target.closest('[data-geri]');if(!b) return;
   if(b.dataset.kume==='kayitlar') return geriAl(b.dataset.geri);
   yaz(b.dataset.kume,{...VERI[b.dataset.kume].find(x=>x.id===b.dataset.geri),silindi:false});silinenCiz();
