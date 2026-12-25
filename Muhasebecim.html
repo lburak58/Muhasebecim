@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- Muhasebecim 1.2.0 taslak, https://github.com/lburak58/Muhasebecim -->
+<!-- Muhasebecim 1.2.0, https://github.com/lburak58/Muhasebecim -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tgPF7vFPvEsJc6NU1Scyoc17HJQM5fWASg43H9gXjS0=' 'sha256-vsXHnT5ZZjyGty0YkIVmBjPQ980iAuov9cPtF+9J0ds='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLgtW3422Ye6/Fk8zGnDe/ONwCeXL+g1xKBELsQMt2c=' 'sha256-vsXHnT5ZZjyGty0YkIVmBjPQ980iAuov9cPtF+9J0ds='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muhasebecim (taslak)</title>
+<title>Muhasebecim</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='18' rx='2' fill='%2317352c'/%3E%3Cpath d='M7 14h11M7 19h7' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M23 7v18' stroke='%23fff' stroke-width='1.5' stroke-dasharray='2 2'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -602,7 +602,7 @@ dialog::backdrop{background:rgba(18,38,31,.5)}
 <div class="kabuk" id="kabuk">
 <aside class="menu" id="menu">
   <div class="menu-ust">
-    <div><h1 title="Sürüm 1.2.0 taslak">Muhasebecim</h1><p class="firma" id="firmaAdi"></p></div>
+    <div><h1 title="Sürüm 1.2.0">Muhasebecim</h1><p class="firma" id="firmaAdi"></p></div>
     <button class="dgm" id="menuDaralt"><svg class="i" aria-hidden="true"><use href="#i-daralt"/></svg></button>
   </div>
   <nav id="gezin" aria-label="Sayfalar"></nav>
@@ -1426,7 +1426,7 @@ function coz(metin){
   return {ayar:{firma:yazi(a.firma),adres:yazi(a.adres),telefon:yazi(a.telefon),vergiDairesi:yazi(a.vergiDairesi),vergiNo:yazi(a.vergiNo),iban:yazi(a.iban),eldeki:kurSayi(a.eldeki),kurlar,kurOto:a.kurOto!==false,kurTur:a.kurTur==='satis'?'satis':'alis',g:Number(a.g)||0,sifre:{acik:!!s.acik,g:Number(s.g)||0}},kayitlar,notlar,cariler,hareketler,urunler,stoklar,kasalar,islemler,duzenliler,belgeler,depolar,personeller};
 }
 /* Adın sonundaki sayı sürümle artar: yeni alanları tanımayan eski kopya bu veriyi açamaz, dolayısıyla eksik geri yazamaz. */
-/* 9. biçim personeli getirdi (7 ve 8 yalnız taslaklarda kaldı). Personel girilene kadar 6. biçim yazılır, o veriyi 1.1.0 da açar. */
+/* 9. biçim personeli getirdi (7 ve 8 yayımlanmadı). Personel girilene kadar 6. biçim yazılır, o veriyi 1.1.0 da açar. */
 const paketSurumu=v=>v.personeller?.length?SURUM:6;
 const paketle=v=>JSON.stringify({uygulama:'cek-senet-takip-'+paketSurumu(v),surum:paketSurumu(v),ayar:v.ayar,...Object.fromEntries(KUMELER.map(k=>[k,v[k]||[]]))},null,1);
 /* İki veri kümesini birleştirir; aynı kaydın son değiştirilen hali kalır, değişiklik geçmişleri ise toplanır. */
