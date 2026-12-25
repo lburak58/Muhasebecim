@@ -1,0 +1,13 @@
+# Kayıt içerebilecek dosyalar depoya girmez
+*.json
+*.csv
+*.xls
+*.xlsx
+*.pdf
+*.ics
+*.xml
+*.zip
+
+# Üretilen telefon sürümü ve eski sürümler
+telefon/yayin/
+eski/
