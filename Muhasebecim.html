@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- Muhasebecim 1.0.1, https://github.com/lburak58/Muhasebecim -->
+<!-- Muhasebecim 1.1.0, https://github.com/lburak58/Muhasebecim -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Nx+XKghHujg6Ws30p3zWKqQVNUpD6UkQgvK2s1LkH58=' 'sha256-FyKhy6niM6++0f0SjrFeTvRn3RQwEXxCiJ3/A7BbFHg='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Nx+XKghHujg6Ws30p3zWKqQVNUpD6UkQgvK2s1LkH58=' 'sha256-7B4ZM+pdrrqrpCbW2VhOjaTNMYrYO8TDAhXWBLzufv0='; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: https://hasanadiguzel.com.tr https://api.frankfurter.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhasebecim</title>
@@ -323,7 +323,11 @@ dialog::backdrop{background:rgba(18,38,31,.5)}
 .pa .bosluk{flex:1}
 .pa .mesaj{flex-basis:100%;color:var(--uyari);font-weight:600}
 #odeme,#vade,#notlar{width:min(620px,calc(100vw - 24px))}
-#kilit{width:min(440px,calc(100vw - 24px))}
+#kilit,#silPencere{width:min(440px,calc(100vw - 24px))}
+#silPencere p{margin-bottom:12px}
+#silPencere .sira{margin-bottom:14px}
+.d.tehlike{background:var(--verilen);border-color:var(--verilen);color:var(--yuzey);font-weight:600}
+.d.tehlike:disabled{opacity:.45}
 #kilit p{color:var(--soluk);margin-bottom:12px}
 .fotolar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
 .fotolar figure{margin:0;width:150px}
@@ -592,7 +596,7 @@ dialog::backdrop{background:rgba(18,38,31,.5)}
 <div class="kabuk" id="kabuk">
 <aside class="menu" id="menu">
   <div class="menu-ust">
-    <div><h1 title="Sürüm 1.0.1">Muhasebecim</h1><p class="firma" id="firmaAdi"></p></div>
+    <div><h1 title="Sürüm 1.1.0">Muhasebecim</h1><p class="firma" id="firmaAdi"></p></div>
     <button class="dgm" id="menuDaralt"><svg class="i" aria-hidden="true"><use href="#i-daralt"/></svg></button>
   </div>
   <nav id="gezin" aria-label="Sayfalar"></nav>
@@ -1116,6 +1120,9 @@ dialog::backdrop{background:rgba(18,38,31,.5)}
     <div class="bolum"><h3>Yedek</h3>
       <p>Yedek yüklemek var olan kayıtları silmez. Aynı kaydın iki hali varsa son değiştirilen kalır.</p>
       <div class="sira"><button class="d" id="yedekIndir">Yedek indir</button><button class="d" id="yedekFoto">Fotoğraflarla yedek indir</button><button class="d" id="yedekYukle">Yedekten yükle</button><input type="file" id="yedekSec" accept=".json,application/json" hidden></div></div>
+    <div class="bolum"><h3>Bütün verileri sil</h3>
+      <p>Kayıtlar <span data-tel="telefonda">tarayıcıda</span> durur. <span data-tel="Uygulamayı güncellemek">HTML dosyasını silmek ya da yeniden indirmek</span> onları silmez. Uygulamayı boş haline döndürmek için bu düğmeyi kullanın.</p>
+      <div class="sira"><button class="d sil" id="silAc">Bütün verileri sil</button></div></div>
     </div>
     <div data-bolum="parola" hidden>
       <p id="aParolaMetin"></p>
@@ -1133,7 +1140,17 @@ dialog::backdrop{background:rgba(18,38,31,.5)}
     <div class="pb"><h2 id="kilitBaslik">Parola gerekli</h2></div>
     <div class="pg"><p id="kilitMetin"></p>
       <div class="alan"><label for="kParola">Parola</label><input type="password" id="kParola" autocomplete="current-password"></div></div>
-    <div class="pa"><span class="bosluk"></span><button type="button" class="d" id="kVazgec">Vazgeç</button><button type="submit" class="d ana" id="kAc">Aç</button></div>
+    <div class="pa"><button type="button" class="d yazi" id="kUnuttum">Parolayı unuttum</button><span class="bosluk"></span><button type="button" class="d" id="kVazgec">Vazgeç</button><button type="submit" class="d ana" id="kAc">Aç</button></div>
+  </form>
+</dialog>
+
+<dialog id="silPencere" aria-labelledby="silBaslik">
+  <form method="dialog" novalidate autocomplete="off">
+    <div class="pb"><h2 id="silBaslik">Bütün verileri sil</h2></div>
+    <div class="pg"><p id="silMetin"></p><p id="silKalan"></p>
+      <div class="sira" id="silYedekSira"><button type="button" class="d" id="silYedek"></button></div>
+      <div class="alan"><label for="silOnay">Onaylamak için SİL yazın</label><input id="silOnay" maxlength="10" autocapitalize="characters" spellcheck="false"></div></div>
+    <div class="pa"><span class="bosluk"></span><button type="button" class="d" id="silVazgec">Vazgeç</button><button type="submit" class="d tehlike" id="silYap" disabled>Hepsini sil</button></div>
   </form>
 </dialog>
 
@@ -2347,7 +2364,7 @@ function parolaSor(z,metin,iptal){
   return new Promise(tamam=>{
     const d=$('#kilit'),form=$('#kilit form');let bitti=false;
     const bit=x=>{bitti=true;$('#kParola').value='';hataTemizle();pencereKapat(d);tamam(x)};
-    $('#kilitMetin').textContent=metin;$('#kVazgec').hidden=!iptal;$('#kVazgec').onclick=()=>bit(null);
+    $('#kilitMetin').textContent=metin;$('#kVazgec').hidden=!iptal;$('#kUnuttum').hidden=iptal;$('#kVazgec').onclick=()=>bit(null);
     d.oncancel=e=>{if(!iptal) e.preventDefault()};
     d.onclose=()=>{if(!bitti&&!d.open){if(iptal) bit(null);else d.showModal()}}; // d.open: önceki pencerenin geç gelen olayı yok sayılır
     form.onsubmit=async e=>{
@@ -2370,9 +2387,9 @@ function yerelOku(){
   return m?coz(m):bosVeri();
 }
 const yazilamadi=h=>{bildir('Tarayıcıya kaydedilemedi: '+h.message+' Hemen "Ayarlar ve yedek" bölümünden yedek indirin.',null,null,15000);return false};
-let yazim=Promise.resolve(),bekleyen=0;
+let yazim=Promise.resolve(),bekleyen=0,siliniyor=false; // siliniyor: bütün veriler silinirken geç kalan bir yazma kayıtları geri getirmez
 function yerelYaz(){
-  if(yuklemeHatasi) return false;
+  if(yuklemeHatasi||siliniyor) return false;
   if(!kilit&&!zarfOku(localStorage.getItem(ANAHTAR)||'')){
     try{VERI=birlestir(VERI,yerelOku());localStorage.setItem(ANAHTAR,paketle(VERI));return true}catch(h){return yazilamadi(h)}
   }
@@ -2380,7 +2397,8 @@ function yerelYaz(){
   return yazim=yazim.then(async()=>{
     const m=localStorage.getItem(ANAHTAR),d=m?coz(await acMetin(m)):bosVeri();
     VERI=birlestir(VERI,d);
-    localStorage.setItem(ANAHTAR,await paket());return true;
+    const p=await paket();if(siliniyor) return false;
+    localStorage.setItem(ANAHTAR,p);return true;
   }).catch(yazilamadi).finally(()=>bekleyen--);
 }
 function sakla(){if(toplu) return kuyruk;yerelYaz();ciz();return esitle()}
@@ -2426,7 +2444,7 @@ function depo(ad,kap,is){
 const idb=is=>depo('cekSenet','d',is),fotoDepo=is=>depo('cekSenetFoto','f',is);
 let kuyruk=Promise.resolve();
 function esitle(){
-  if(!dosya.tutamac||dosya.durum==='izin'||yuklemeHatasi) return kuyruk;
+  if(!dosya.tutamac||dosya.durum==='izin'||yuklemeHatasi||siliniyor) return kuyruk;
   return kuyruk=kuyruk.then(async()=>{
     if(!dosya.tutamac) return;
     const metin=await (await dosya.tutamac.getFile()).text();
@@ -2773,10 +2791,11 @@ function cariSuz(l){
   const ara=sade(cr.ara).split(/\s+/).filter(Boolean);
   return l.filter(x=>(!cr.durum||(cr.durum==='borclu'?x.bakiye>0:cr.durum==='alacakli'?x.bakiye<0:x.gecen>0))&&ara.every(a=>sade([x.ad,x.kart?.telefon,x.kart?.vergiNo].join(' ')).includes(a)));
 }
-const kutular=l=>`<div class="kutular">${l.map(([ad,deger,alt,sinif])=>`<div><span>${esc(ad)}</span><b class="${sinif||''}">${esc(deger)}</b>${alt?`<small>${esc(alt)}</small>`:''}</div>`).join('')}</div>`;
+/* Kutulara düz metin verilir, süzme burada yapılır. Alt yazıda satır sonu için \n kullanılır. */
+const kutular=l=>`<div class="kutular">${l.map(([ad,deger,alt,sinif])=>`<div><span>${esc(ad)}</span><b class="${sinif||''}">${esc(deger)}</b>${alt?`<small>${esc(alt).replace(/\n/g,'<br>')}</small>`:''}</div>`).join('')}</div>`;
 const bakiyeSinif=b=>b>0?'alinan':b<0?'verilen':'';
 const bakiyeAnlam=b=>b>0?'Firma bize borçlu':b<0?'Biz firmaya borçluyuz':'Borç, alacak kapalı';
-const cariKutulari=(l,kurlar)=>{const t=cariToplam(l,kurlar),f=t.alacagimiz-t.borcumuz,g=y=>l.filter(x=>y*x.bakiye>0).reduce((s,x)=>s+Math.round(x.gecen*cariDeger(x,kurlar)/x.bakiye),0),alt=(n,p)=>[n&&'Vadesi geçen '+tutarYaz(n),p.length&&p.map(d=>para(d,d.tutar)).join(', ')+' dahil'].filter(Boolean).join('<br>');return kutular([['Firmalardan alacağımız',tutarYaz(t.alacagimiz),alt(g(1),t.alacakDoviz),'alinan'],['Firmalara borcumuz',tutarYaz(t.borcumuz),alt(g(-1),t.borcDoviz),'verilen'],['Fark',tutarYaz(f),'Alacağımızdan borcumuz çıkınca, TL']])};
+const cariKutulari=(l,kurlar)=>{const t=cariToplam(l,kurlar),f=t.alacagimiz-t.borcumuz,g=y=>l.filter(x=>y*x.bakiye>0).reduce((s,x)=>s+Math.round(x.gecen*cariDeger(x,kurlar)/x.bakiye),0),alt=(n,p)=>[n&&'Vadesi geçen '+tutarYaz(n),p.length&&p.map(d=>para(d,d.tutar)).join(', ')+' dahil'].filter(Boolean).join('\n');return kutular([['Firmalardan alacağımız',tutarYaz(t.alacagimiz),alt(g(1),t.alacakDoviz),'alinan'],['Firmalara borcumuz',tutarYaz(t.borcumuz),alt(g(-1),t.borcDoviz),'verilen'],['Fark',tutarYaz(f),'Alacağımızdan borcumuz çıkınca, TL']])};
 const thler=(l,son)=>`<thead><tr>${l.map(([ad,s])=>`<th class="duz ${s||''}">${ad}</th>`).join('')}${son?'<th class="duz"></th>':''}</tr></thead>`;
 function carilerTablosu(l,kurlar,baski){
   const dv=dovizleri(l).length>0,ek=(a,b='')=>dv?a:b;
@@ -3056,7 +3075,7 @@ function stokHareketTablosu(x,baski){
   return `<table class="ct">${thler([['Tarih'],['İşlem'],['Numara'],['Firma'],['Giriş','sag'],['Çıkış','sag'],['Kalan','sag'],['Birim maliyet','sag'],['Açıklama']],!baski)}<tbody>${[...x.satirlar].reverse().map(s=>`<tr class="k"><td class="tek">${tarihYaz(s.tarih)}</td><td class="tek">${s.islem}${s.tur==='transfer'?`<span class="alt">${esc(depoAd(s.depo)+' → '+depoAd(s.hedef)+', '+miktarYaz(s.miktar))}</span>`:canli('depolar').length?`<span class="alt">${esc(depoAd(s.depo))}</span>`:''}</td><td>${esc(s.no)}</td><td>${s.firma?baski?esc(s.firma):`<button class="fb" data-cari="${esc(firmaAnahtar(s.firma))}">${esc(s.firma)}</button>`:''}</td><td class="sag alinan">${m(s.giris)}</td><td class="sag verilen">${m(s.cikis)}</td><td class="sag tutar ${s.kalan<0?'eksi':''}">${miktarYaz(s.kalan)}</td><td class="sag">${s.fiyat?fiyatYaz(s.fiyat):''}</td><td>${esc(s.aciklama)}</td>${baski?'':`<td>${s.kaynak.tip==='hareket'||s.kaynak.tip==='belge'?`<button class="d kucuk" data-ac="${s.kaynak.tip}" data-kimlik="${esc(s.kaynak.id)}">${s.kaynak.tip==='belge'?'İrsaliyeyi':'Faturayı'} aç</button>`:`<button class="d sil kucuk" data-stok-sil="${esc(s.kaynak.id)}">Sil</button>`}</td>`}</tr>`).join('')}</tbody></table>`;
 }
 const stokKutulari=l=>{const az=l.filter(x=>x.az).length,ek=l.filter(x=>x.miktar<0).length;return kutular([['Ürün',l.length],['Stok değeri',tutarYaz(l.reduce((s,x)=>s+x.deger,0)),'Ortalama maliyetle, KDV hariç, TL'],['En az miktarın altında',az+' ürün','',az?'uyari':''],['Eksiye düşen',ek+' ürün',ek?'Alış faturası ya da sayım eksik olabilir':'',ek?'eksi':'']])};
-const urunKutulari=x=>kutular([['Elde',esc(miktarBirim(x.miktar,x.urun)),[stokUyari(x),depoDagilim(x)].filter(Boolean).map(esc).join('<br>'),x.miktar<0?'eksi':x.az?'uyari':''],['Ortalama maliyet',x.ort?fiyatYaz(x.ort):'Yok','KDV hariç, TL'],['Stok değeri',tutarYaz(x.deger)],['Satış fiyatı',x.urun.fiyat?fiyatYaz(x.urun.fiyat):'Yok','KDV hariç, TL']]);
+const urunKutulari=x=>kutular([['Elde',miktarBirim(x.miktar,x.urun),[stokUyari(x),depoDagilim(x)].filter(Boolean).join('\n'),x.miktar<0?'eksi':x.az?'uyari':''],['Ortalama maliyet',x.ort?fiyatYaz(x.ort):'Yok','KDV hariç, TL'],['Stok değeri',tutarYaz(x.deger)],['Satış fiyatı',x.urun.fiyat?fiyatYaz(x.urun.fiyat):'Yok','KDV hariç, TL']]);
 function stokCiz(){
   const l=stokHesapla(VERI).filter(x=>!x.urun.silindi),x=l.find(y=>y.urun.id===sk.urun);
   if(!x) sk.urun='';
@@ -3603,6 +3622,26 @@ async function yedekIndir(fotolu){
     indir(kilit?await zarfla(m,kilit):m,'Muhasebecim Yedek '+(fotolu===true?'Fotografli ':'')+bugunIso()+'.json','application/json');
     bildir((TEL?'Yedek hazır: ':'Yedek indirildi: ')+kayitSayisi()+' kayıt'+(n?', '+n+' fotoğraf':'')+(eksik?'. '+eksik+' fotoğraf bu '+(TEL?'telefonda':'bilgisayarda')+' bulunamadı':'')+(kilit?'. Yedek de parolalı.':''),null,null,8000);
   }catch(h){bildir('Yedek indirilemedi: '+h.message,null,null,9000)}
+}
+/* ---- Bütün verileri silme ---- */
+async function silPencereAc(){
+  const kapali=!!$('#kabuk').hidden,n=kayitSayisi(),t=dosya.tutamac||(dosyaVar?await idb(d=>d.get('dosya')).catch(()=>null):null),g=TEL&&!kapali?gidecek():0,yer=TEL?'telefondan':'tarayıcıdan',foto=tumFotolar().length;
+  $('#silMetin').textContent=(kapali?'Parolalı kayıtlar, fotoğraflar, parola ve ayarlar bu '+yer+' silinir. Parola bilinmeden yedek alınamaz.':(n?n+' kayıt, ':'')+(foto?foto+' fotoğraf, ':'')+'şirket bilgileri, notlar, parola ve ayarlar bu '+yer+' silinir.')+' Bu işlem geri alınamaz.'+(g?' '+g+' değişiklik bilgisayara henüz gönderilmedi.':'');
+  $('#silKalan').textContent=TEL?'Bilgisayardaki veri dosyasına ve yedeklere dokunulmaz.':(t?'"'+t.name+'" veri dosyası bilgisayarınızda kalır, yalnız bağlantısı kesilir. Onu da istemiyorsanız klasöründen silin. ':'')+'Fotoğraf klasörü ve indirdiğiniz yedekler yerinde kalır.';
+  $('#silYedekSira').hidden=kapali||!kayitSayisi(true);$('#silYedek').textContent=foto?'Önce fotoğraflarla yedek indir':'Önce yedek indir';
+  $('#silOnay').value='';$('#silYap').disabled=true;$('#silPencere').showModal();$('#silOnay').focus();
+}
+/* Önce dosya bağlantısı ve fotoğraflar, en son kayıtlar silinir. Kayıtların silinmesi öbür sekmeleri de yeniler; o sırada dosya bağlantısı dursa kayıtlar dosyadan geri gelirdi. */
+async function hepsiniSil(){
+  siliniyor=true;$('#silYap').disabled=true;
+  try{
+    await Promise.race([Promise.all([kuyruk,yazim]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+    dosya.tutamac=klasor.tutamac=null;
+    await idb(d=>d.clear());await fotoDepo(d=>d.clear());
+    for(const k of Object.keys(localStorage)) if(k.startsWith('cekSenet.')) localStorage.removeItem(k);
+    try{sessionStorage.setItem('cekSenet.silindi','1')}catch{}
+    location.reload();
+  }catch(h){siliniyor=false;$('#silYap').disabled=false;bildir('Veriler silinemedi: '+h.message,null,null,12000)}
 }
 async function yedekYukle(dsy){
   try{
@@ -4229,7 +4268,7 @@ function nakitGrafik(aylar,en){
 }
 function genelVeri(){
   const b=bugunIso(),kurlar=guncel(),kasa=kasaHesapla(VERI),cek=toplamla(canli('kayitlar').filter(acikMi)),c=cariToplam(cariler(),kurlar),eld=eldekiPara(VERI,kurlar),al=cek.alinan.acikTutar+c.alacagimiz,ve=cek.verilen.acikTutar+c.borcumuz;
-  return {b,kasa,kutu:[['Kasa ve banka',tutarYaz(eld),kasa.length?kasa.length+' hesap, TL':'Hesap açılmadı',eld<0?'eksi':''],['Alacağımız',tutarYaz(al),'Çek ve senet '+tutarYaz(cek.alinan.acikTutar)+'<br>Cari hesap '+tutarYaz(c.alacagimiz),'alinan'],['Borcumuz',tutarYaz(ve),'Çek ve senet '+tutarYaz(cek.verilen.acikTutar)+'<br>Cari hesap '+tutarYaz(c.borcumuz),'verilen'],['Hepsi kapanınca kalan',tutarYaz(eld+al-ve),'Eldeki para, alacak ve borç, TL',eld+al-ve<0?'eksi':'']]};
+  return {b,kasa,kutu:[['Kasa ve banka',tutarYaz(eld),kasa.length?kasa.length+' hesap, TL':'Hesap açılmadı',eld<0?'eksi':''],['Alacağımız',tutarYaz(al),'Çek ve senet '+tutarYaz(cek.alinan.acikTutar)+'\nCari hesap '+tutarYaz(c.alacagimiz),'alinan'],['Borcumuz',tutarYaz(ve),'Çek ve senet '+tutarYaz(cek.verilen.acikTutar)+'\nCari hesap '+tutarYaz(c.borcumuz),'verilen'],['Hepsi kapanınca kalan',tutarYaz(eld+al-ve),'Eldeki para, alacak ve borç, TL',eld+al-ve<0?'eksi':'']]};
 }
 let genelAylar=[];
 function genelCiz(){
@@ -4506,6 +4545,11 @@ $('#dosyaYeni').onclick=()=>dosyaSec(true);
 $('#dosyaAc').onclick=()=>dosyaSec(false);
 $('#dosyaBirak').onclick=async()=>{dosya.tutamac=null;dosya.durum='yok';try{await idb(d=>d.delete('dosya'))}catch{}dosyaCiz()};
 $('#yedekIndir').onclick=()=>yedekIndir();
+$('#silAc').onclick=$('#kUnuttum').onclick=silPencereAc;
+$('#silYedek').onclick=()=>yedekIndir(tumFotolar().length>0);
+$('#silVazgec').onclick=()=>pencereKapat($('#silPencere'));
+$('#silOnay').oninput=e=>{$('#silYap').disabled=sade(e.target.value.trim())!=='sil'};
+$('#silPencere form').onsubmit=e=>{e.preventDefault();if(!$('#silYap').disabled) hepsiniSil()};
 $('#yedekFoto').onclick=()=>yedekIndir(true);
 $('#yedekYukle').onclick=()=>$('#yedekSec').click();
 $('#yedekSec').onchange=async e=>{const d=e.target.files[0];e.target.value='';if(d){await yedekYukle(d);silinenCiz()}};
@@ -4632,12 +4676,14 @@ addEventListener('online',()=>{kurDeneme=0;kurKendiliginden()});
 
 // Başka sekmede ya da ortak dosyada yapılan değişikliği al; gün dönerse kalan süreleri yenile.
 addEventListener('storage',async e=>{
-  if(e.key!==ANAHTAR||!e.newValue) return;
+  if(e.key===null||e.key===ANAHTAR&&!e.newValue){siliniyor=true;return location.reload()} // başka sekmede bütün veriler silindi
+  if(e.key!==ANAHTAR||siliniyor) return;
   try{const d=coz(await acMetin(e.newValue));VERI=birlestir(VERI,d);await kilitUydur();ciz()}
   catch(h){if(h.name==='SifreGerek') location.reload()} // başka sekmede parola kondu
 });
+addEventListener('pageshow',e=>{if(e.persisted) location.reload()}); // geri tuşuyla dönülen sayfa eski kayıtları bellekte tutar
 let sonGun=bugunIso();
-function tazele(){if(document.hidden||$('#kabuk').hidden) return;if(bugunIso()!==sonGun){sonGun=bugunIso();ciz()}if(dosya.durum!=='hata') esitle();kurKendiliginden()}
+function tazele(){if(siliniyor||document.hidden||$('#kabuk').hidden) return;if(bugunIso()!==sonGun){sonGun=bugunIso();ciz()}if(dosya.durum!=='hata') esitle();kurKendiliginden()}
 addEventListener('focus',tazele);setInterval(tazele,30000);
 let gizlendi=0;
 document.addEventListener('visibilitychange',()=>{
@@ -4656,6 +4702,7 @@ async function basla(){
   ciz();
   try{klasor.tutamac=await idb(d=>d.get('klasor'))||null}catch{}
   dosyaHatirla().then(kurKendiliginden);
+  try{if(sessionStorage.getItem('cekSenet.silindi')){sessionStorage.removeItem('cekSenet.silindi');bildir('Bütün veriler silindi, uygulama boş açıldı.',null,null,8000)}}catch{}
 }
 try{const s=JSON.parse(localStorage.getItem(GORUNUM)||'{}');if(s.olcut==='verilme') f.olcut='verilme';if(s.grupla===false) g.grupla=false;tercih.tema=['acik','koyu'].includes(s.tema)?s.tema:'';if(Object.hasOwn(SAYFALAR,s.acilis)) sayfa=tercih.acilis=s.acilis;tercih.dar=!!s.dar}catch{}
 temaUygula();menuYap();

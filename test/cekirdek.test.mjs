@@ -762,3 +762,11 @@ test('dosyadan gelen kur kaynağı yalnız bilinen adlardan biri olabilir', () =
   assert.equal(oku('TCMB'), 'TCMB');
   assert.equal(oku('<img src=x onerror=alert(1)>'), '');
 });
+
+test('özet kutuları metni bir kez süzer, satır sonunu korur', () => {
+  const satir = ad => html.match(new RegExp('^const ' + ad + '=.*$', 'm'))[0];
+  const kutular = new Function(satir('esc') + '\n' + satir('kutular') + '\nreturn kutular')();
+  const k = kutular([['Alacak', 'A & B', 'Çek 1\nCari <2>', 'alinan'], ['Ürün', 0]]);
+  assert.ok(k.includes('<small>Çek 1<br>Cari &#60;2&#62;</small>') && k.includes('>A &#38; B<') && k.includes('>0<'));
+  assert.equal(/kutular\(\[.*(<br>|esc\()/.test(html), false); // çağıran yer HTML ya da süzülmüş metin vermez
+});

@@ -2,9 +2,9 @@
 
 Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını ve kasasını takip ettiği bir ön muhasebe programıdır. Tek bir HTML dosyasından ibarettir. Uygulama kurulmaz, üyelik açılmaz. Dosyaya çift tıklayınca tarayıcıda açılır ve internet yokken de çalışır.
 
-[Muhasebecim 1.0.1'i indir (Muhasebecim.html)](https://github.com/lburak58/Muhasebecim/releases/download/v1.0.1/Muhasebecim.html)
+[Muhasebecim 1.1.0'ı indir (Muhasebecim.html)](https://github.com/lburak58/Muhasebecim/releases/download/v1.1.0/Muhasebecim.html)
 
-Sürüm notları [1.0.1 sayfasında](https://github.com/lburak58/Muhasebecim/releases/tag/v1.0.1).
+Sürüm notları [1.1.0 sayfasında](https://github.com/lburak58/Muhasebecim/releases/tag/v1.1.0).
 
 ![Genel bakış sayfası](gorseller/genel-bakis.png)
 
@@ -29,9 +29,19 @@ Silinen kayıtlar "Silinen kayıtlar" bölümünden geri alınır. İsterseniz p
 
 ![Veri dosyası, fotoğraf klasörü ve yedek ayarları](gorseller/yedek.png)
 
+### Bütün verileri silmek
+
+Kayıtlar tarayıcıda durduğu için HTML dosyasını silmek onları silmez. Aynı bilgisayarda yeniden indirdiğiniz dosya eski kayıtlarla açılır, sürüm güncellemesi de bu sayede kayıt kaybettirmez.
+
+Programı boş haline döndürmek için "Ayarlar ve yedek" penceresinin "Veri ve yedek" bölümünde "Bütün verileri sil" düğmesine basın. Pencere önce yedek almayı önerir, silmek için kutuya SİL yazmanız gerekir. Kayıtlar, fotoğraflar, parola ve ayarlar tarayıcıdan silinir, açık olan öbür sekmeler de boşalır. Bağlı veri dosyası ve indirdiğiniz yedekler bilgisayarınızda kalır, onları istemiyorsanız klasöründen siz silersiniz.
+
+Parolayı unuttuysanız açılış ekranındaki "Parolayı unuttum" düğmesi aynı pencereyi açar. Kayıtları kurtarmaz, programı sıfırlar.
+
+![Bütün verileri silme penceresi](gorseller/veri-sil.png)
+
 ## Gizlilik ve güvenlik
 
-Programın sunucusu, üyeliği ve kullanım takibi yoktur. İndirdiğiniz dosya boş gelir. Yazdıklarınız kendi bilgisayarınızda kalır, programı yapan ya da indiren başka biri onları göremez.
+Programın sunucusu, üyeliği ve kullanım takibi yoktur. İndirdiğiniz dosyanın içinde kayıt yoktur. Yazdıklarınız kendi bilgisayarınızda kalır, programı yapan ya da indiren başka biri onları göremez.
 
 Program kendi başına yalnız iki kur adresine bağlanır ve onlara kayıt göndermez. Geçmiş tarihli bir kur istendiğinde o gün adrese yazılır. Dosyanın içindeki güvenlik politikası tarayıcıya başka adreslere veri göndermeyi ve yabancı kod çalıştırmayı yasaklar. "WhatsApp'ta aç" ya da "E-posta yaz" düğmesine basarsanız hatırlatma metni ve alıcı o uygulamaya geçer.
 
