@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync(process.env.DOSYA || new URL('../Muhasebecim.html', import.meta.url), 'utf8');
 const kod = /<script id="cekirdek">([\s\S]*?)<\/script>/.exec(html)[1];
-const adlar = 'maasAyda maasIsle maasMi maasAylari zarfla kilitYap zarfOku zarfAc ibanSade ibanGecerli ibanYaz personelAd personelGrupla tekAdlar bolumAdlari farklar IZLER tutarOku tutarYaz tutarKisa tarihGecerli kalanGun kalanMetni gunEkle haftaSonu suz toplamla ortalamaVade ayGrupla donemMetni birlestir coz paketle imza excelYap excelFirma firmaAnahtar firmaDokum firmaListesi taraf odenen elleOdenen kalanTutar ayToplamlari kismiMi odemeDenkle odemeCikar durumAdi bosVeri kurOku kurYaz tl tlTutar tlKalan kurFarki dovizKalan vadeFarki degisim nakitAkisi takvimYap excelNakit kilitYap kilitCoz zarfla zarfOku zarfAc sayiOku miktarOku miktarYaz fiyatOku fiyatYaz yuzdeOku kalemHesap faturaHesap cariHesapla cariEkstre bakiyeYaz cariToplam nakitEk stokHesapla urunBul sonFiyat farklar excelCariler excelEkstre excelStok guncelKurlar cariDeger cariKurFarki kasaHesapla kasaTl eldekiPara ayEkle duzenliTarihler duzenliBekleyen kdvOzet karZarar yaslandir satisOzet yaziyla sonrakiNo belgeDurumu tcmbOku ecbOku kurSec kurBirlestir excelGenel xmlOku xMetin zipOku xlsxOku csvOku metinCoz tarihBul tutarBul baslikBul EKSTRE_ALAN ekstreSatirlari ekstreOner faturaXml faturaTuru AKTAR aktarSatiri tarihYaz';
+const adlar = 'maasAra maasAyda maasIsle maasMi maasAylari zarfla kilitYap zarfOku zarfAc ibanSade ibanGecerli ibanYaz personelAd personelGrupla tekAdlar bolumAdlari farklar IZLER tutarOku tutarYaz tutarKisa tarihGecerli kalanGun kalanMetni gunEkle haftaSonu suz toplamla ortalamaVade ayGrupla donemMetni birlestir coz paketle imza excelYap excelFirma firmaAnahtar firmaDokum firmaListesi taraf odenen elleOdenen kalanTutar ayToplamlari kismiMi odemeDenkle odemeCikar durumAdi bosVeri kurOku kurYaz tl tlTutar tlKalan kurFarki dovizKalan vadeFarki degisim nakitAkisi takvimYap excelNakit kilitYap kilitCoz zarfla zarfOku zarfAc sayiOku miktarOku miktarYaz fiyatOku fiyatYaz yuzdeOku kalemHesap faturaHesap cariHesapla cariEkstre bakiyeYaz cariToplam nakitEk stokHesapla urunBul sonFiyat farklar excelCariler excelEkstre excelStok guncelKurlar cariDeger cariKurFarki kasaHesapla kasaTl eldekiPara ayEkle duzenliTarihler duzenliBekleyen kdvOzet karZarar yaslandir satisOzet yaziyla sonrakiNo belgeDurumu tcmbOku ecbOku kurSec kurBirlestir excelGenel xmlOku xMetin zipOku xlsxOku csvOku metinCoz tarihBul tutarBul baslikBul EKSTRE_ALAN ekstreSatirlari ekstreOner faturaXml faturaTuru AKTAR aktarSatiri tarihYaz';
 const C = vm.runInNewContext(kod + `;({${adlar.split(' ').join(',')}})`, { TextEncoder, TextDecoder, URL, crypto, btoa, atob, Blob, DecompressionStream });
 const duz = x => JSON.parse(JSON.stringify(x));
 
@@ -190,7 +190,7 @@ test('ilk sürümün verisi açılır, ödemeler dosyada korunur, daha yeni veri
   const v = { ayar: ayar(), ...kume({ kayitlar: [kayit({ odemeler: [odeme(400, '2026-12-10', { aciklama: 'havale' })], onceki: { durum: 'banka', tarih: '' } })] }) };
   assert.deepEqual(duz(C.coz(C.paketle(v))), v);
   assert.equal(JSON.parse(C.paketle(v)).uygulama === 'cek-senet-takip', false); // ilk sürüm bu dosyayı açmamalı
-  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-8', surum: 8, kayitlar: [] })), /daha yeni/);
+  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-9', surum: 9, kayitlar: [] })), /daha yeni/);
   for (const o of [[odeme(-5)], [odeme(100001)], [odeme(1, '2026-13-01')], 'x', [null]])
     assert.throws(() => C.coz(C.paketle({ ...v, kayitlar: [kayit({ odemeler: o })] })), /1\. kayıt bozuk/, JSON.stringify(o));
 });
@@ -771,7 +771,7 @@ test('özet kutuları metni bir kez süzer, satır sonunu korur', () => {
   assert.equal(/kutular\(\[.*(<br>|esc\()/.test(html), false); // çağıran yer HTML ya da süzülmüş metin vermez
 });
 
-const kisi = (id, ad, soyad, bolum, o = {}) => ({ id, ad, soyad, bolum, meslek: '', iban: '', maaslar: [], iz: [], silindi: false, g: 1, ...o });
+const kisi = (id, ad, soyad, bolum, o = {}) => ({ id, ad, soyad, bolum, meslek: '', iban: '', maaslar: [], ayrilma: '', iz: [], silindi: false, g: 1, ...o });
 const maas = (...l) => ({ maaslar: l.map(([ay, tutar]) => ({ ay, tutar })) });
 
 test('IBAN denetimi', () => {
@@ -801,12 +801,13 @@ test('personel kaydı dosyada korunur, bozuğu reddedilir', () => {
   const yeni = { ...p, ...maas(['2026-12', 3250050], ['2027-01', 4000000]), bolum: 'Ofis', g: 2 };
   assert.deepEqual(duz(C.birlestir(v, { ...v, personeller: [yeni] }).personeller), [yeni]);
   assert.deepEqual(duz(C.farklar('personeller', p, yeni)), ['Bölüm: Şantiye → Ofis', 'Aylık maaş: 32.500,50 (Aralık 2026) → 32.500,50 (Aralık 2026), 40.000,00 (Ocak 2027)']);
+  assert.deepEqual(duz(C.farklar('personeller', p, { ...p, ayrilma: '2026-12-20' })), ['Ayrılma tarihi: boş → 20.12.2026']);
   assert.deepEqual(duz(C.farklar('personeller', p, { ...p, iban: '' })), ['IBAN: TR33 0006 1005 1978 6457 8413 26 → boş']);
 });
 
 test('personel girilene kadar dosya önceki biçimde kalır', async () => {
   const bos = { ayar: ayar(), ...kume() }, dolu = { ayar: ayar(), ...kume({ personeller: [kisi('1', 'A', 'B', 'Ofis')] }) }, kilit = await C.kilitYap('deneme', 1);
-  for (const [v, n] of [[bos, 6], [dolu, 7], [{ ...dolu, personeller: [{ ...dolu.personeller[0], silindi: true }] }, 7]]) {
+  for (const [v, n] of [[bos, 6], [dolu, 8], [{ ...dolu, personeller: [{ ...dolu.personeller[0], silindi: true }] }, 8]]) {
     const m = C.paketle(v), z = await C.zarfla(m, kilit);
     for (const x of [JSON.parse(m), JSON.parse(z)]) assert.deepEqual([x.surum, x.uygulama], [n, 'cek-senet-takip-' + n]);
     assert.equal(await C.zarfAc(C.zarfOku(z), kilit), m);
@@ -854,4 +855,28 @@ test('maaşlar aylara dağılır, girilmiş maaş gideri bir kez sayılır', () 
   assert.deepEqual(bak([], { ilk: '2025-01' }).length, 3);
   assert.deepEqual(duz(C.maasAylari({ personeller: [] }, '2027-01-05')), []);
   for (const [k, b] of [['Maaş', true], ['MAAŞLAR', true], ['Şantiye maaşı', true], ['Kira', false], ['', false], ['Yamaaş', false]]) assert.equal(C.maasMi(k), b, k);
+});
+
+test('ayrılan personel: eski maaşları kalır, sonrası sayılmaz', () => {
+  const v = o => ({ personeller: [kisi('1', 'A', 'B', 'Şantiye', { ...maas(['2026-10', 100], ['2026-12', 120]), ...o }), kisi('2', 'C', 'D', 'Ofis', maas(['2026-11', 50]))], islemler: [] });
+  const bak = o => duz(C.maasAylari(v(o), '2027-02-10')).map(x => [x.ay, x.kisi, x.maas]);
+  assert.deepEqual(bak({ ayrilma: '2026-12-03' }), [['2026-10', 1, 100], ['2026-11', 2, 150], ['2026-12', 2, 170], ['2027-01', 1, 50], ['2027-02', 1, 50]]);
+  assert.deepEqual(bak({ ayrilma: '2026-09-30' })[0], ['2026-11', 1, 50]);
+  assert.equal(C.maasAyda(v({ ayrilma: '2026-12-03' }).personeller[0], '2027-01'), 0);
+  const g = C.coz(C.paketle({ ayar: ayar(), ...kume(v({ ayrilma: '2026-12-03' })) })).personeller;
+  assert.deepEqual(duz(g).map(p => p.ayrilma), ['2026-12-03', '']);
+  assert.equal(C.coz(C.paketle({ ayar: ayar(), ...kume(v({ ayrilma: '<b>' })) })).personeller[0].ayrilma, '');
+});
+
+test('ayrılıp dönen personelin arada kalan ayları boş kalır', () => {
+  const is = (l, a, d) => duz(C.maasAra(maas(...l).maaslar, a, d)).map(m => [m.ay, m.tutar]), A = [['2026-06', 30], ['2026-08', 38]];
+  assert.deepEqual(is(A, '2026-09', '2026-12'), [...A, ['2026-10', 0], ['2026-12', 38]]);
+  assert.deepEqual(is(A, '2026-09', '2026-10'), A); // hemen ertesi ay döndü
+  assert.deepEqual(is(A, '2026-07', '2026-12'), [['2026-06', 30], ['2026-08', 0], ['2026-12', 38]]);
+  assert.deepEqual(is([...A, ['2027-02', 50]], '2026-09', '2026-12'), [...A, ['2026-10', 0], ['2026-12', 38], ['2027-02', 50]]);
+  assert.deepEqual(is(A, '2026-04', '2026-12'), [['2026-12', 38]]);
+  assert.deepEqual(is([], '2026-09', '2026-12'), []);
+  const l = C.maasAra(maas(...A).maaslar, '2026-09', '2026-12');
+  assert.deepEqual(duz(C.maasIsle(l, '2026-12', 38)), duz(l)); // tutar değişmeden kaydedince boşluk korunur
+  assert.deepEqual(duz(C.maasIsle(l, '2026-12', 45)).slice(-2), [{ ay: '2026-10', tutar: 0 }, { ay: '2026-12', tutar: 45 }]);
 });
