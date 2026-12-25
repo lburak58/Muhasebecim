@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync(process.env.DOSYA || new URL('../Muhasebecim.html', import.meta.url), 'utf8');
 const kod = /<script id="cekirdek">([\s\S]*?)<\/script>/.exec(html)[1];
-const adlar = 'tutarOku tutarYaz tutarKisa tarihGecerli kalanGun kalanMetni gunEkle haftaSonu suz toplamla ortalamaVade ayGrupla donemMetni birlestir coz paketle imza excelYap excelFirma firmaAnahtar firmaDokum firmaListesi taraf odenen elleOdenen kalanTutar ayToplamlari kismiMi odemeDenkle odemeCikar durumAdi bosVeri kurOku kurYaz tl tlTutar tlKalan kurFarki dovizKalan vadeFarki degisim nakitAkisi takvimYap excelNakit kilitYap kilitCoz zarfla zarfOku zarfAc sayiOku miktarOku miktarYaz fiyatOku fiyatYaz yuzdeOku kalemHesap faturaHesap cariHesapla cariEkstre bakiyeYaz cariToplam nakitEk stokHesapla urunBul sonFiyat farklar excelCariler excelEkstre excelStok guncelKurlar cariDeger cariKurFarki kasaHesapla kasaTl eldekiPara ayEkle duzenliTarihler duzenliBekleyen kdvOzet karZarar yaslandir satisOzet yaziyla sonrakiNo belgeDurumu tcmbOku ecbOku kurSec kurBirlestir excelGenel xmlOku xMetin zipOku xlsxOku csvOku metinCoz tarihBul tutarBul baslikBul EKSTRE_ALAN ekstreSatirlari ekstreOner faturaXml faturaTuru AKTAR aktarSatiri tarihYaz';
+const adlar = 'zarfla kilitYap zarfOku zarfAc ibanSade ibanGecerli ibanYaz personelAd personelGrupla tekAdlar bolumAdlari farklar IZLER tutarOku tutarYaz tutarKisa tarihGecerli kalanGun kalanMetni gunEkle haftaSonu suz toplamla ortalamaVade ayGrupla donemMetni birlestir coz paketle imza excelYap excelFirma firmaAnahtar firmaDokum firmaListesi taraf odenen elleOdenen kalanTutar ayToplamlari kismiMi odemeDenkle odemeCikar durumAdi bosVeri kurOku kurYaz tl tlTutar tlKalan kurFarki dovizKalan vadeFarki degisim nakitAkisi takvimYap excelNakit kilitYap kilitCoz zarfla zarfOku zarfAc sayiOku miktarOku miktarYaz fiyatOku fiyatYaz yuzdeOku kalemHesap faturaHesap cariHesapla cariEkstre bakiyeYaz cariToplam nakitEk stokHesapla urunBul sonFiyat farklar excelCariler excelEkstre excelStok guncelKurlar cariDeger cariKurFarki kasaHesapla kasaTl eldekiPara ayEkle duzenliTarihler duzenliBekleyen kdvOzet karZarar yaslandir satisOzet yaziyla sonrakiNo belgeDurumu tcmbOku ecbOku kurSec kurBirlestir excelGenel xmlOku xMetin zipOku xlsxOku csvOku metinCoz tarihBul tutarBul baslikBul EKSTRE_ALAN ekstreSatirlari ekstreOner faturaXml faturaTuru AKTAR aktarSatiri tarihYaz';
 const C = vm.runInNewContext(kod + `;({${adlar.split(' ').join(',')}})`, { TextEncoder, TextDecoder, URL, crypto, btoa, atob, Blob, DecompressionStream });
 const duz = x => JSON.parse(JSON.stringify(x));
 
@@ -14,7 +14,7 @@ const kayit = (o = {}) => ({ id: 'a', tur: 'alinan-cek', verilme: '2026-12-01', 
 const odeme = (tutar, tarih = '2026-12-10', o = {}) => ({ id: 'o' + tutar + tarih, tarih, tutar, kur: 0, kasa: '', aciklama: '', oto: false, ...o });
 const ayar = (firma = '', g = 0) => ({ firma, adres: '', telefon: '', vergiDairesi: '', vergiNo: '', iban: '', eldeki: 0, kurlar: {}, kurOto: true, kurTur: 'alis', g, sifre: { acik: false, g: 0 } });
 const f = (o = {}) => ({ aylar: [], olcut: 'vade', turler: [], durum: '', kalan: '', ara: '', ...o });
-const kume = (o = {}) => ({ kayitlar: [], notlar: [], cariler: [], hareketler: [], urunler: [], stoklar: [], kasalar: [], islemler: [], duzenliler: [], belgeler: [], depolar: [], ...o });
+const kume = (o = {}) => ({ kayitlar: [], notlar: [], cariler: [], hareketler: [], urunler: [], stoklar: [], kasalar: [], islemler: [], duzenliler: [], belgeler: [], depolar: [], personeller: [], ...o });
 const B = '2026-12-24';
 
 test('tutar okuma ve yazma', () => {
@@ -190,7 +190,7 @@ test('ilk sürümün verisi açılır, ödemeler dosyada korunur, daha yeni veri
   const v = { ayar: ayar(), ...kume({ kayitlar: [kayit({ odemeler: [odeme(400, '2026-12-10', { aciklama: 'havale' })], onceki: { durum: 'banka', tarih: '' } })] }) };
   assert.deepEqual(duz(C.coz(C.paketle(v))), v);
   assert.equal(JSON.parse(C.paketle(v)).uygulama === 'cek-senet-takip', false); // ilk sürüm bu dosyayı açmamalı
-  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-7', surum: 7, kayitlar: [] })), /daha yeni/);
+  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-8', surum: 8, kayitlar: [] })), /daha yeni/);
   for (const o of [[odeme(-5)], [odeme(100001)], [odeme(1, '2026-13-01')], 'x', [null]])
     assert.throws(() => C.coz(C.paketle({ ...v, kayitlar: [kayit({ odemeler: o })] })), /1\. kayıt bozuk/, JSON.stringify(o));
 });
@@ -769,4 +769,45 @@ test('özet kutuları metni bir kez süzer, satır sonunu korur', () => {
   const k = kutular([['Alacak', 'A & B', 'Çek 1\nCari <2>', 'alinan'], ['Ürün', 0]]);
   assert.ok(k.includes('<small>Çek 1<br>Cari &#60;2&#62;</small>') && k.includes('>A &#38; B<') && k.includes('>0<'));
   assert.equal(/kutular\(\[.*(<br>|esc\()/.test(html), false); // çağıran yer HTML ya da süzülmüş metin vermez
+});
+
+const kisi = (id, ad, soyad, bolum, o = {}) => ({ id, ad, soyad, bolum, meslek: '', iban: '', maas: 0, iz: [], silindi: false, g: 1, ...o });
+
+test('IBAN denetimi', () => {
+  assert.equal(C.ibanSade(' tr33 0006 1005 1978-6457.8413 26 '), 'TR330006100519786457841326');
+  assert.equal(C.ibanSade('330006100519786457841326'), 'TR330006100519786457841326'); // TR yazılmamışsa eklenir
+  assert.equal(C.ibanYaz('TR330006100519786457841326'), 'TR33 0006 1005 1978 6457 8413 26');
+  assert.equal(C.ibanYaz(''), '');
+  for (const s of ['TR330006100519786457841326', 'DE89370400440532013000', 'GB82WEST12345698765432']) assert.equal(C.ibanGecerli(s), true, s);
+  for (const s of ['TR330006100519786457841327', 'TR330006100519786457841362', 'TR33000610051978645784132', 'TR3300061005197864578413266', 'TR33000610051978645784132A', '', 'Ziraat', '<b>'])
+    assert.equal(C.ibanGecerli(s), false, s);
+});
+
+test('personel bölümlere ayrılır', () => {
+  const l = [kisi('1', 'Zeki', 'Ak', 'Ofis', { maas: 100 }), kisi('2', 'Çetin', 'Ay', 'Şantiye', { maas: 200 }), kisi('3', 'Ali', 'Öz', 'SANTIYE', { maas: 300 }), kisi('4', 'Can', 'Su', 'Atölye'), kisi('5', 'Çiğdem', 'Er', 'Ofis')];
+  assert.deepEqual(duz(C.personelGrupla(l)).map(g => [g.ad, g.maas, g.kisiler.map(p => p.id)]), [['Şantiye', 500, ['3', '2']], ['Ofis', 100, ['5', '1']], ['Atölye', 0, ['4']]]);
+  assert.deepEqual(duz(C.personelGrupla([])), []);
+  assert.deepEqual(duz(C.bolumAdlari(['Depo', 'ofis', 'Atölye', 'ŞANTİYE', ''])), ['Şantiye', 'Ofis', 'Atölye', 'Depo']);
+  assert.deepEqual(duz(C.tekAdlar(['Sıvacı', 'Aşçı', 'SIVACI', ''])), ['Aşçı', 'Sıvacı']);
+});
+
+test('personel kaydı dosyada korunur, bozuğu reddedilir', () => {
+  const p = kisi('1', 'Deneme', 'Kişi', 'Şantiye', { meslek: 'Kalıpçı', iban: 'TR330006100519786457841326', maas: 3250050 });
+  const v = C.coz(C.paketle({ ayar: ayar(), ...kume({ personeller: [p] }) }));
+  assert.deepEqual(duz(v.personeller), [p]);
+  for (const b of [{ ad: '' }, { bolum: ' ' }, { maas: -1 }, { maas: 1.5 }, { maas: '5' }])
+    assert.throws(() => C.coz(C.paketle({ ayar: ayar(), ...kume({ personeller: [{ ...p, ...b }] }) })), /personel bozuk/, JSON.stringify(b));
+  const yeni = { ...p, maas: 4000000, bolum: 'Ofis', g: 2 };
+  assert.deepEqual(duz(C.birlestir(v, { ...v, personeller: [yeni] }).personeller), [yeni]);
+  assert.deepEqual(duz(C.farklar('personeller', p, yeni)), ['Bölüm: Şantiye → Ofis', 'Aylık maaş: 32.500,50 → 40.000,00']);
+  assert.deepEqual(duz(C.farklar('personeller', p, { ...p, iban: '' })), ['IBAN: TR33 0006 1005 1978 6457 8413 26 → boş']);
+});
+
+test('personel girilene kadar dosya önceki biçimde kalır', async () => {
+  const bos = { ayar: ayar(), ...kume() }, dolu = { ayar: ayar(), ...kume({ personeller: [kisi('1', 'A', 'B', 'Ofis')] }) }, kilit = await C.kilitYap('deneme', 1);
+  for (const [v, n] of [[bos, 6], [dolu, 7], [{ ...dolu, personeller: [{ ...dolu.personeller[0], silindi: true }] }, 7]]) {
+    const m = C.paketle(v), z = await C.zarfla(m, kilit);
+    for (const x of [JSON.parse(m), JSON.parse(z)]) assert.deepEqual([x.surum, x.uygulama], [n, 'cek-senet-takip-' + n]);
+    assert.equal(await C.zarfAc(C.zarfOku(z), kilit), m);
+  }
 });
