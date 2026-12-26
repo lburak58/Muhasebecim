@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync(process.env.DOSYA || new URL('../Muhasebecim.html', import.meta.url), 'utf8');
 const kod = /<script id="cekirdek">([\s\S]*?)<\/script>/.exec(html)[1];
-const adlar = 'maasAra maasAyda maasIsle maasMi maasAylari zarfla kilitYap zarfOku zarfAc ibanSade ibanGecerli ibanYaz personelAd personelGrupla tekAdlar bolumAdlari farklar IZLER tutarOku tutarYaz tutarKisa tarihGecerli kalanGun kalanMetni gunEkle haftaSonu suz toplamla ortalamaVade ayGrupla donemMetni birlestir coz paketle imza excelYap excelFirma firmaAnahtar firmaDokum firmaListesi taraf odenen elleOdenen kalanTutar ayToplamlari kismiMi odemeDenkle odemeCikar durumAdi bosVeri kurOku kurYaz tl tlTutar tlKalan kurFarki dovizKalan vadeFarki degisim nakitAkisi takvimYap excelNakit kilitYap kilitCoz zarfla zarfOku zarfAc sayiOku miktarOku miktarYaz fiyatOku fiyatYaz yuzdeOku kalemHesap faturaHesap cariHesapla cariEkstre bakiyeYaz cariToplam nakitEk stokHesapla urunBul sonFiyat farklar excelCariler excelEkstre excelStok guncelKurlar cariDeger cariKurFarki kasaHesapla kasaTl eldekiPara ayEkle duzenliTarihler duzenliBekleyen kdvOzet karZarar yaslandir satisOzet yaziyla sonrakiNo belgeDurumu tcmbOku ecbOku kurSec kurBirlestir excelGenel xmlOku xMetin zipOku xlsxOku csvOku metinCoz tarihBul tutarBul baslikBul EKSTRE_ALAN ekstreSatirlari ekstreOner faturaXml faturaTuru AKTAR aktarSatiri tarihYaz';
+const adlar = 'araEkle maasIsle fotoIcerigi sureDurumu araDegis ucluBirlestir BAGLI dosyaKaliciSil DOSYATUR DOSYAMIME dosyaHatasi dosyaKlasorAdi klasorAdi maasAra maasAyda hakedis maasDurumu maasBekleyen zamHesapla izinDurumu izinGunu izinOnerisi personelKaliciSil KUMELER paketSurumu birimler maasIsle maasMi maasAylari zarfla kilitYap zarfOku zarfAc ibanSade ibanGecerli ibanYaz personelAd personelGrupla tekAdlar adYazisi farklar IZLER tutarOku tutarYaz tutarKisa tarihGecerli kalanGun kalanMetni gunEkle haftaSonu suz toplamla ortalamaVade ayGrupla donemMetni birlestir coz paketle imza excelYap excelFirma firmaAnahtar firmaDokum firmaListesi taraf odenen elleOdenen kalanTutar ayToplamlari kismiMi odemeDenkle odemeCikar durumAdi bosVeri kurOku kurYaz tl tlTutar tlKalan kurFarki dovizKalan vadeFarki degisim nakitAkisi takvimYap excelNakit kilitYap kilitCoz zarfla zarfOku zarfAc sayiOku miktarOku miktarYaz fiyatOku fiyatYaz yuzdeOku kalemHesap faturaHesap cariHesapla cariEkstre bakiyeYaz cariToplam nakitEk stokHesapla urunBul sonFiyat farklar excelCariler excelEkstre excelStok guncelKurlar cariDeger cariKurFarki kasaHesapla kasaTl eldekiPara ayEkle duzenliTarihler duzenliBekleyen kdvOzet karZarar yaslandir satisOzet yaziyla sonrakiNo belgeDurumu tcmbOku ecbOku kurSec kurBirlestir excelGenel xmlOku xMetin zipOku xlsxOku csvOku metinCoz tarihBul tutarBul baslikBul EKSTRE_ALAN ekstreSatirlari ekstreOner faturaXml faturaTuru AKTAR aktarSatiri tarihYaz';
 const C = vm.runInNewContext(kod + `;({${adlar.split(' ').join(',')}})`, { TextEncoder, TextDecoder, URL, crypto, btoa, atob, Blob, DecompressionStream });
 const duz = x => JSON.parse(JSON.stringify(x));
 
@@ -14,7 +14,7 @@ const kayit = (o = {}) => ({ id: 'a', tur: 'alinan-cek', verilme: '2026-12-01', 
 const odeme = (tutar, tarih = '2026-12-10', o = {}) => ({ id: 'o' + tutar + tarih, tarih, tutar, kur: 0, kasa: '', aciklama: '', oto: false, ...o });
 const ayar = (firma = '', g = 0) => ({ firma, adres: '', telefon: '', vergiDairesi: '', vergiNo: '', iban: '', eldeki: 0, kurlar: {}, kurOto: true, kurTur: 'alis', g, sifre: { acik: false, g: 0 } });
 const f = (o = {}) => ({ aylar: [], olcut: 'vade', turler: [], durum: '', kalan: '', ara: '', ...o });
-const kume = (o = {}) => ({ kayitlar: [], notlar: [], cariler: [], hareketler: [], urunler: [], stoklar: [], kasalar: [], islemler: [], duzenliler: [], belgeler: [], depolar: [], personeller: [], ...o });
+const kume = (o = {}) => ({ kayitlar: [], notlar: [], cariler: [], hareketler: [], urunler: [], stoklar: [], kasalar: [], islemler: [], duzenliler: [], belgeler: [], depolar: [], personeller: [], maasHareketleri: [], izinler: [], dosyalar: [], ...o });
 const B = '2026-12-24';
 
 test('tutar okuma ve yazma', () => {
@@ -190,7 +190,7 @@ test('ilk sürümün verisi açılır, ödemeler dosyada korunur, daha yeni veri
   const v = { ayar: ayar(), ...kume({ kayitlar: [kayit({ odemeler: [odeme(400, '2026-12-10', { aciklama: 'havale' })], onceki: { durum: 'banka', tarih: '' } })] }) };
   assert.deepEqual(duz(C.coz(C.paketle(v))), v);
   assert.equal(JSON.parse(C.paketle(v)).uygulama === 'cek-senet-takip', false); // ilk sürüm bu dosyayı açmamalı
-  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-10', surum: 10, kayitlar: [] })), /daha yeni/);
+  assert.throws(() => C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-11', surum: 11, kayitlar: [] })), /daha yeni/);
   for (const o of [[odeme(-5)], [odeme(100001)], [odeme(1, '2026-13-01')], 'x', [null]])
     assert.throws(() => C.coz(C.paketle({ ...v, kayitlar: [kayit({ odemeler: o })] })), /1\. kayıt bozuk/, JSON.stringify(o));
 });
@@ -771,7 +771,7 @@ test('özet kutuları metni bir kez süzer, satır sonunu korur', () => {
   assert.equal(/kutular\(\[.*(<br>|esc\()/.test(html), false); // çağıran yer HTML ya da süzülmüş metin vermez
 });
 
-const kisi = (id, ad, soyad, bolum, o = {}) => ({ id, ad, soyad, bolum, meslek: '', iban: '', maaslar: [], ayrilma: '', iz: [], silindi: false, g: 1, ...o });
+const kisi = (id, ad, soyad, bolum, o = {}) => ({ id, ad, soyad, bolum, meslek: '', iban: '', maaslar: [], ayrilma: '', aralar: [], giris: '', telefon: '', aciklama: '', iz: [], silindi: false, g: 1, ...o });
 const maas = (...l) => ({ maaslar: l.map(([ay, tutar]) => ({ ay, tutar })) });
 
 test('IBAN denetimi', () => {
@@ -786,9 +786,10 @@ test('IBAN denetimi', () => {
 
 test('personel bölümlere ayrılır', () => {
   const l = [kisi('1', 'Zeki', 'Ak', 'Ofis', maas(['2026-11', 100])), kisi('2', 'Çetin', 'Ay', 'Şantiye', maas(['2026-10', 50], ['2026-12', 200])), kisi('3', 'Ali', 'Öz', 'SANTIYE', maas(['2026-12', 300], ['2027-01', 900])), kisi('4', 'Can', 'Su', 'Atölye'), kisi('5', 'Çiğdem', 'Er', 'Ofis')];
-  assert.deepEqual(duz(C.personelGrupla(l, '2026-12')).map(g => [g.ad, g.maas, g.kisiler.map(p => p.id)]), [['Şantiye', 500, ['3', '2']], ['Ofis', 100, ['5', '1']], ['Atölye', 0, ['4']]]);
+  assert.deepEqual(duz(C.personelGrupla(l, '2026-12')).map(g => [g.ad, g.maas, g.kisiler.map(p => p.id)]), [['Atölye', 0, ['4']], ['Ofis', 100, ['5', '1']], ['Şantiye', 500, ['3', '2']]]);
   assert.deepEqual(duz(C.personelGrupla([])), []);
-  assert.deepEqual(duz(C.bolumAdlari(['Depo', 'ofis', 'Atölye', 'ŞANTİYE', ''])), ['Şantiye', 'Ofis', 'Atölye', 'Depo']);
+  assert.equal(C.adYazisi(' SANTIYE ', ['Ofis', 'Şantiye']), 'Şantiye'); // kayıtlı yazılış kullanılır
+  assert.equal(C.adYazisi('  ince   işler ', ['Ofis']), 'İnce işler');
   assert.deepEqual(duz(C.tekAdlar(['Sıvacı', 'Aşçı', 'SIVACI', ''])), ['Aşçı', 'Sıvacı']);
 });
 
@@ -895,4 +896,390 @@ test('kalıcı silinen personel geri gelmez, bilgisi veride kalmaz', () => {
   assert.throws(() => C.coz(JSON.stringify({ ...JSON.parse(metin), personeller: [{ ...yok, yok: 1 }] })), /1\. personel bozuk/);
   assert.notEqual(C.imza(v(p)), C.imza(v(yok))); // değişiklik veri dosyasına yazılır
   assert.deepEqual(duz(C.maasAylari(v(yok), '2026-12-01')), []);
+});
+
+const hrk = (id, personel, tur, ay, tutar, o = {}) => ({ id, personel, tur, ay, tarih: ay + '-05', tutar, kasa: '', aciklama: '', z: 0, iz: [], silindi: false, g: 1, ...o });
+const izin = (id, personel, tur, gun, o = {}) => ({ id, personel, tur, yil: tur === 'hak' ? '2026' : '', bas: tur === 'hak' ? '' : '2026-07-01', bit: tur === 'hak' ? '' : '2026-07-03', gun, aciklama: '', z: 0, iz: [], silindi: false, g: 1, ...o });
+const PV = (o = {}) => ({ ayar: ayar(), ...kume(o) });
+
+test('hak edilen maaş: giriş ve çıkış ayında gün hesabı', () => {
+  const bak = (o, ay) => duz(C.hakedis(kisi('1', 'A', 'B', 'Ofis', { ...maas(['2026-01', 30000]), ...o }), ay));
+  assert.deepEqual(bak({ giris: '2026-03-17' }, '2026-02'), { tutar: 0, gun: 0 });
+  assert.deepEqual(bak({ giris: '2026-03-17' }, '2026-03'), { tutar: 15000, gun: 15 }); // 31 gün
+  assert.deepEqual(bak({ giris: '2026-04-17' }, '2026-04'), { tutar: 14000, gun: 14 }); // 30 gün
+  assert.deepEqual(bak({ giris: '2026-02-15' }, '2026-02'), { tutar: 14000, gun: 14 }); // 28 gün
+  assert.deepEqual(bak({ giris: '2026-03-01' }, '2026-03'), { tutar: 30000, gun: 30 });
+  assert.deepEqual(bak({ giris: '2026-02-01' }, '2026-02'), { tutar: 30000, gun: 30 });
+  assert.deepEqual(bak({ giris: '2026-03-02' }, '2026-03'), { tutar: 30000, gun: 30 }); // kısmi ayda en çok 30
+  assert.deepEqual(bak({ giris: '2026-01-01', ayrilma: '2026-03-15' }, '2026-03'), { tutar: 15000, gun: 15 });
+  assert.deepEqual(bak({ giris: '2026-01-01', ayrilma: '2026-02-28' }, '2026-02'), { tutar: 30000, gun: 30 });
+  assert.deepEqual(bak({ giris: '2026-03-11', ayrilma: '2026-03-20' }, '2026-03'), { tutar: 10000, gun: 10 });
+  assert.deepEqual(bak({ giris: '2026-01-01', ayrilma: '2026-03-15' }, '2026-04'), { tutar: 0, gun: 0 });
+  assert.deepEqual(bak({ ayrilma: '2026-03-02' }, '2026-03'), { tutar: 30000, gun: 30 }); // giriş boşsa ay tam
+});
+
+test('maaş durumu: ek, kesinti, avans, ödeme ve silinenler', () => {
+  const p = kisi('1', 'A', 'B', 'Ofis', maas(['2026-12', 1000]));
+  const h = [hrk('a', '1', 'prim', '2026-12', 100), hrk('b', '1', 'mesai', '2026-12', 50), hrk('c', '1', 'kesinti', '2026-12', 30), hrk('d', '1', 'avans', '2026-12', 200), hrk('e', '1', 'odeme', '2026-12', 1000),
+    hrk('f', '1', 'odeme', '2026-12', 999, { silindi: true }), hrk('g', '1', 'odeme', '2026-11', 999)];
+  assert.deepEqual(duz(C.maasDurumu(PV({ personeller: [p], maasHareketleri: h }), p, '2026-12')), { maas: 1000, gun: 30, ek: 150, kesinti: 30, net: 1120, avans: 200, odeme: 1000, kalan: -80 });
+  assert.equal(C.maasDurumu(PV({ personeller: [p], maasHareketleri: [hrk('a', '1', 'kesinti', '2026-12', 5000)] }), p, '2026-12').net, 0);
+  const s = { ...p, silindi: true }, V = PV({ personeller: [s], maasHareketleri: h });
+  assert.equal(C.maasDurumu(V, s, '2026-12').odeme, 0);
+  assert.deepEqual(duz(C.maasAylari(V, '2026-12-31')), []);
+});
+
+test('avans kategorili gider maaştan düşülür', () => {
+  for (const [k, b] of [['Avans', true], ['Personel avansı', true], ['Maaş avansı', true], ['İşçi avansı', true], ['Çalışan avansı', true], ['Usta avansı', true], ['Satıcı avansı', false], ['İş avansı', false], ['Müşteri avansı', false]]) assert.equal(C.maasMi(k), b, k);
+  const V = PV({ personeller: [kisi('1', 'A', 'B', 'Ofis', maas(['2026-12', 1000]))], islemler: [{ id: 'i', tur: 'gider', tarih: '2026-12-10', tutar: 300, doviz: 'TL', kur: 0, kategori: 'Personel avansı', kasa: '', silindi: false }] });
+  assert.equal(C.maasAylari(V, '2026-12-31')[0].kalan, 700);
+});
+
+const KASA = { id: 'k', ad: 'Kasa', tip: 'kasa', doviz: 'TL', acilis: 100000, tarih: '2026-12-01', iban: '', aciklama: '', iz: [], silindi: false, g: 1 };
+
+test('kasada maaş ödemeleri yalnız seçenekle düşer, toplamda iki kez sayılmaz', () => {
+  const personeller = [kisi('1', 'Ali', 'Kaya', 'Ofis', maas(['2026-12', 1000])), kisi('2', 'C', 'D', 'Ofis', maas(['2026-12', 500]))];
+  const h = [hrk('a', '1', 'avans', '2026-12', 300, { kasa: 'k' }), hrk('b', '1', 'odeme', '2026-12', 900, { kasa: 'k' }), hrk('c', '2', 'odeme', '2026-12', 100), hrk('d', '2', 'kesinti', '2026-12', 50)];
+  const V = PV({ kasalar: [KASA], personeller, maasHareketleri: h });
+  assert.equal(C.kasaHesapla(V)[0].bakiye, 100000); assert.equal(C.eldekiPara(V, {}), 100000);
+  const x = C.kasaHesapla(V, { maas: true })[0];
+  assert.equal(x.bakiye, 98800); assert.equal(C.eldekiPara(V, {}, { maas: true }), 98800);
+  assert.deepEqual(duz(x.satirlar.map(s => [s.islem, s.firma, s.cikis, s.kaynak.tip, s.kaynak.id])), [['Avans', 'Ali Kaya', 300, 'personel', '1'], ['Maaş ödemesi', 'Ali Kaya', 900, 'personel', '1']]);
+  // Ali'ye fazla ödenen 200, öbür kişinin kalanından düşmez
+  const bak = o => duz(C.maasAylari(V, '2026-12-31', o)).map(m => [m.maas, m.odenen, m.kalan]);
+  assert.deepEqual(bak({ kasali: true }), [[1450, 1000, 450]]);
+  assert.deepEqual(bak({}), [[1450, 0, 1450]]);
+  // yalnız primi olan, maaşı olmayan kişi de sayılır
+  const tek = PV({ personeller: [kisi('3', 'E', 'F', 'Ofis')], maasHareketleri: [hrk('p', '3', 'prim', '2026-12', 70)] });
+  assert.deepEqual(duz(C.maasAylari(tek, '2026-12-31')).map(m => [m.ay, m.kisi, m.maas]), [['2026-12', 1, 70]]);
+});
+
+test('bekleyen maaşlar: vade, ödeme, girilmiş gider ve düzenli gider düşümü', () => {
+  const personeller = [kisi('1', 'A', 'B', 'Ofis', maas(['2026-11', 1000]))], V = o => PV({ personeller, ...o });
+  const l = C.maasBekleyen(V(), '2026-12-24');
+  assert.deepEqual(duz(l[0]), { ay: '2026-12', vade: '2026-12-31', tutar: 1000 }); // kasımın vadesi geçmiş
+  assert.equal(l.length, 12); assert.equal(l.at(-1).ay, '2027-11');
+  assert.deepEqual(duz(C.maasBekleyen(V(), '2026-12-05', 5).slice(0, 2)), [{ ay: '2026-11', vade: '2026-12-05', tutar: 1000 }, { ay: '2026-12', vade: '2027-01-05', tutar: 1000 }]);
+  const islemler = [{ id: 'i', tur: 'gider', tarih: '2026-11-30', tutar: 1000, doviz: 'TL', kur: 0, kategori: 'Maaş', kasa: '', duzenli: '', silindi: false }];
+  const maasHareketleri = [hrk('a', '1', 'avans', '2026-12', 300), hrk('b', '1', 'odeme', '2027-01', 1000)];
+  assert.deepEqual(duz(C.maasBekleyen(V({ islemler, maasHareketleri }), '2026-12-24').slice(0, 2)).map(x => [x.ay, x.tutar]), [['2026-12', 700], ['2027-02', 1000]]);
+  const duzenliler = [{ id: 'd', tur: 'gider', ad: 'Maaş', kategori: 'Maaş', tutar: 400, doviz: 'TL', ilk: '2027-01-10', aralik: 1, bitis: '2027-02-28', kasa: '', atlanan: [], silindi: false }];
+  assert.deepEqual(duz(C.maasBekleyen(V({ duzenliler }), '2026-12-24').slice(0, 4)).map(x => x.tutar), [1000, 600, 600, 1000]);
+});
+
+test('nakit akışına maaş yalnız seçenekle girer', () => {
+  const V = PV({ personeller: [kisi('1', 'A', 'B', 'Ofis', maas(['2026-12', 1000]))], maasHareketleri: [hrk('a', '1', 'avans', '2026-12', 300)] });
+  assert.deepEqual(duz(C.nakitEk(V, '2026-12-24')), { bekleyen: [], gerceklesen: [] });
+  const n = C.nakitEk(V, '2026-12-24', { maas: true });
+  assert.deepEqual(duz(n.bekleyen[0]), { yon: 'verilen', vade: '2026-12-31', tutar: 700 });
+  assert.deepEqual(duz(n.gerceklesen), [{ yon: 'verilen', tarih: '2026-12-05', tutar: 300 }]);
+});
+
+test('toplu zam: yuvarlama ve atlananlar', () => {
+  const l = [kisi('1', 'A', 'B', 'Ofis', maas(['2026-10', 3333300])), kisi('2', 'C', 'D', 'Ofis'), kisi('3', 'E', 'F', 'Ofis', maas(['2026-10', 100], ['2027-03', 200])), kisi('4', 'G', 'H', 'Ofis', { ...maas(['2026-10', 100]), ayrilma: '2026-11-01' })];
+  const z = C.zamHesapla(l, '2027-01', 2500, 10000);
+  assert.deepEqual(duz(z.map(x => [x.p.id, x.eski, x.yeni, x.atla])), [['1', 3333300, 4170000, ''], ['2', 0, 0, 'Maaşı yok'], ['3', 100, 100, 'Seçilen aydan sonra başlayan maaş kaydı var']]);
+  assert.equal(C.zamHesapla(l, '2027-01', 2500)[0].yeni, 4166625);
+});
+
+test('izin bakiyesi, gün sayısı ve kanuni alt sınır', () => {
+  const p = kisi('1', 'A', 'B', 'Ofis'), V = PV({ personeller: [p], izinler: [izin('a', '1', 'hak', 14000), izin('b', '1', 'hak', 14000, { yil: '2025' }), izin('c', '1', 'yillik', 2500), izin('d', '1', 'ucretsiz', 1000), izin('e', '1', 'rapor', 3000), izin('f', '1', 'mazeret', 500), izin('g', '1', 'yillik', 9000, { silindi: true }), izin('h', '2', 'yillik', 9000)] });
+  assert.deepEqual(duz(C.izinDurumu(V, p)), { hak: 28000, kullanilan: 2500, kalan: 25500, ucretsiz: 1000, rapor: 3000, mazeret: 500 });
+  assert.equal(C.izinGunu('2026-12-21', '2026-12-26'), 6000); // pazartesiden cumartesiye
+  assert.equal(C.izinGunu('2026-12-21', '2026-12-28'), 7000);
+  assert.equal(C.izinGunu('2026-12-27', '2026-12-27'), 0);
+  assert.equal(C.izinGunu('2026-12-27', '2027-01-03'), 6000);
+  assert.equal(C.izinGunu('2026-12-28', '2026-12-27'), 0);
+  assert.deepEqual([2026, 2027, 2031, 2032, 2040, 2041].map(y => C.izinOnerisi('2026-05-01', y)), [0, 14, 14, 20, 20, 26]);
+  assert.equal(C.izinOnerisi('', 2027), 0);
+});
+
+const ara = (ayrilma, donus) => ({ ayrilma, donus });
+
+test('ayrılıp dönen kişi: gün hesabı aralara göre', () => {
+  const p = (o = {}) => kisi('1', 'A', 'B', 'Ofis', { ...maas(['2025-01', 30000]), giris: '2025-01-01', ...o });
+  const bak = (o, ay) => duz(C.hakedis(p(o), ay));
+  const don = donus => ({ maaslar: C.maasAra(p().maaslar, '2026-09', donus.slice(0, 7)), aralar: [ara('2026-09-15', donus)] });
+  assert.deepEqual(bak(don('2026-12-01'), '2026-09'), { tutar: 15000, gun: 15 });
+  assert.equal(C.maasDurumu(PV({ personeller: [p(don('2026-12-01'))], maasHareketleri: [hrk('a', '1', 'odeme', '2026-09', 15000)] }), p(don('2026-12-01')), '2026-09').kalan, 0);
+  assert.deepEqual(bak(don('2026-12-01'), '2026-10'), { tutar: 0, gun: 0 });
+  assert.deepEqual(bak(don('2026-12-01'), '2026-12'), { tutar: 30000, gun: 30 });
+  assert.deepEqual(bak(don('2026-12-10'), '2026-12'), { tutar: 22000, gun: 22 });
+  assert.deepEqual(bak({ aralar: [ara('2026-09-15', '2026-09-20')] }, '2026-09'), { tutar: 26000, gun: 26 }); // aynı ay
+  const iki = { aralar: [ara('2026-04-05', '2026-04-11'), ara('2026-04-20', '2026-04-26')] };
+  assert.deepEqual(bak(iki, '2026-04'), { tutar: 20000, gun: 20 });
+  assert.deepEqual(bak({ ...iki, ayrilma: '2026-04-28' }, '2026-04'), { tutar: 18000, gun: 18 });
+  assert.deepEqual(bak({ giris: '', aralar: [ara('2026-09-15', '2026-09-20')] }, '2026-09'), { tutar: 30000, gun: 30 });
+});
+
+test('aralar: okuma, bozuk değer ve dosya biçimi', () => {
+  const p = kisi('1', 'A', 'B', 'Ofis'), oku = aralar => C.coz(C.paketle(PV({ personeller: [{ ...p, aralar }] }))).personeller[0].aralar;
+  const iki = [ara('2026-01-05', '2026-02-01'), ara('2026-02-01', '2026-03-01')];
+  assert.deepEqual(duz(oku(iki)), iki);
+  assert.deepEqual(duz(oku(undefined)), []);
+  for (const l of ['x', [null], [ara('2026-01-05', '')], [ara('2026-01-05', '2026-01-05')], [iki[1], iki[0]], [ara('2026-01-05', '2026-03-01'), ara('2026-02-01', '2026-04-01')]]) assert.throws(() => oku(l), undefined, JSON.stringify(l));
+  assert.equal(C.paketSurumu(PV({ personeller: [{ ...p, aralar: [] }] })), 9);
+  assert.equal(C.paketSurumu(PV({ personeller: [{ ...p, aralar: iki }] })), 10);
+});
+
+test('dosya biçimi 6, 9 ve 10; eski dosyalar açılır', () => {
+  const p = kisi('1', 'A', 'B', 'Ofis'), n = o => C.paketSurumu(PV(o));
+  assert.equal(n({}), 6); assert.equal(n({ personeller: [p] }), 9);
+  for (const o of [{ maasHareketleri: [hrk('a', '1', 'prim', '2026-12', 5)] }, { izinler: [izin('a', '1', 'hak', 500)] }, { personeller: [{ ...p, giris: '2026-01-01' }] }, { personeller: [{ ...p, telefon: '1' }] }, { personeller: [{ ...p, aciklama: 'x' }] }]) assert.equal(n(o), 10, JSON.stringify(o));
+  assert.equal(C.paketSurumu({ ...PV(), ayar: { ...ayar(), maasGun: 5 } }), 10);
+  assert.equal(C.coz(C.paketle({ ...PV(), ayar: { ...ayar(), maasGun: 5 } })).ayar.maasGun, 5);
+  const { giris, telefon, aciklama, aralar, ...eski } = p;
+  for (const [surum, personeller] of [[6, undefined], [9, [eski]]]) {
+    const v = C.coz(JSON.stringify({ uygulama: 'cek-senet-takip-' + surum, surum, kayitlar: [], personeller }));
+    assert.deepEqual(duz([v.maasHareketleri, v.izinler]), [[], []]);
+    if (personeller) assert.deepEqual(duz(v.personeller), [p]);
+  }
+});
+
+test('maaş hareketi ve izin dosyada korunur, bozuğunda okuma durur', () => {
+  const h = hrk('a', '1', 'odeme', '2026-12', 5, { kasa: 'k' }), z = izin('b', '1', 'yillik', 1500), hk = izin('c', '1', 'hak', 14000);
+  const v = C.coz(C.paketle(PV({ maasHareketleri: [h], izinler: [z, hk] })));
+  assert.deepEqual(duz([v.maasHareketleri, v.izinler]), [[h], [z, hk]]);
+  for (const b of [{ tur: 'x' }, { personel: '' }, { ay: '2026-13' }, { tarih: '' }, { tutar: 0 }, { tutar: 1.5 }])
+    assert.throws(() => C.coz(C.paketle(PV({ maasHareketleri: [{ ...h, ...b }] }))), /maaş hareketi bozuk/, JSON.stringify(b));
+  for (const b of [{ tur: 'x' }, { personel: '' }, { gun: 0 }, { gun: 750 }, { bas: '' }, { bas: '2026-07-09' }, { tur: 'hak' }])
+    assert.throws(() => C.coz(C.paketle(PV({ izinler: [{ ...z, ...b }] }))), /izin kaydı bozuk/, JSON.stringify(b));
+  assert.deepEqual(duz(C.farklar('maasHareketleri', h, { ...h, tutar: 700 })), ['Tutar: 0,05 → 7,00']);
+  assert.deepEqual(duz(C.farklar('izinler', z, { ...z, gun: 2000 })), ['Gün: 1,5 → 2']);
+});
+
+test('kalıcı silme bağlı kayıtları boşaltır, eski yedek geri getirmez', () => {
+  const p = kisi('1', 'Ali', 'Kaya', 'Ofis', { silindi: true, g: 5 }), h = hrk('a', '1', 'odeme', '2026-12', 123456, { aciklama: 'GizliNot', iz: [{ z: 1, kim: 'Biri', ne: 'Kayıt girildi' }] }), z = izin('b', '1', 'rapor', 1000, { aciklama: 'GizliRapor' });
+  const eski = PV({ personeller: [p], maasHareketleri: [h], izinler: [z] }), V = C.personelKaliciSil(eski, '1', 100);
+  for (const m of [C.paketle(V), C.paketle(C.birlestir(V, eski)), C.paketle(C.birlestir(eski, V))]) {
+    assert.doesNotMatch(m, /Ali|Kaya|123456|Gizli|Biri|2026-07/);
+    const v = C.coz(m);
+    assert.deepEqual(duz([v.maasHareketleri[0], v.izinler[0]]).map(x => [x.id, x.yok, x.silindi, x.personel]), [['a', true, true, ''], ['b', true, true, '']]);
+  }
+  // başka cihazda sonradan girilen kayıt da boşalır
+  const yeni = C.birlestir(V, PV({ personeller: [p], maasHareketleri: [hrk('y', '1', 'avans', '2026-12', 9)] }));
+  assert.equal(yeni.maasHareketleri.find(x => x.id === 'y').yok, true);
+  assert.equal(C.personelKaliciSil(PV({ personeller: [{ ...p, silindi: false }], maasHareketleri: [h] }), '1').maasHareketleri[0].yok, undefined);
+});
+
+test('toplu aktarma: personel', () => {
+  const dene = (baslik, r, v = PV()) => duz(C.aktarSatiri('personeller', r, C.baslikBul([baslik], C.AKTAR.personeller.alan).sutun, v, B));
+  const T = C.AKTAR.personeller.baslik;
+  const a = dene(T, ['Ali Can Kaya', 'Ofis', 'Mimar', 'TR330006100519786457841326', '30.000,50', '15.03.2026', '0532', 'n']);
+  assert.deepEqual(a.veri, { ad: 'Ali Can', soyad: 'Kaya', bolum: 'Ofis', meslek: 'Mimar', iban: 'TR330006100519786457841326', maaslar: [{ ay: '2026-03', tutar: 3000050 }], ayrilma: '', giris: '2026-03-15', telefon: '0532', aciklama: 'n', aralar: [] });
+  assert.deepEqual(dene(['Ad', 'Soyad', 'Bölüm', 'Maaş'], ['Ali', 'Can Kaya', 'Ofis', 100]).veri.maaslar, [{ ay: '2026-12', tutar: 10000 }]);
+  assert.equal(dene(['Ad', 'Soyad', 'Bölüm'], ['Ali', 'Can Kaya', 'Ofis']).veri.soyad, 'Can Kaya');
+  for (const [r, m] of [[['', 'Ofis'], /Ad boş/], [['A B', ''], /Bölüm boş/], [['A B', 'Ofis', '', 'TR1'], /IBAN/], [['A B', 'Ofis', '', '', 'çok'], /Maaş/], [['A B', 'Ofis', '', '', '', 'dün'], /tarih/]]) assert.match(dene(T, r).hata, m);
+  const v = PV({ personeller: [kisi('1', 'Ali', 'Kaya', 'Ofis', { iban: 'TR330006100519786457841326' })] });
+  assert.match(dene(T, ['ALİ KAYA', 'Ofis'], v).hata, /kayıtlı/);
+  assert.equal(dene(T, ['Ali Kaya', 'Ofis', '', 'DE89370400440532013000'], v).hata, undefined);
+});
+
+test('banka ekstresi: girilmiş maaş ödemesi ve avans yeni gider olarak önerilmez', () => {
+  const k = { ...KASA, id: 'b', ad: 'Banka', tip: 'banka' }, personeller = [kisi('1', 'Ali', 'Kaya', 'Ofis', maas(['2026-12', 90000]))];
+  const V = PV({ kasalar: [k], personeller, maasHareketleri: [hrk('a', '1', 'avans', '2026-12', 30000, { kasa: 'b' }), hrk('o', '1', 'odeme', '2026-12', 60000, { kasa: 'b' })] });
+  const tarih = V.maasHareketleri[0].tarih, satir = (tutar, es) => ({ tarih, aciklama: 'MAAŞ ÖDEMESİ ALİ KAYA', no: '', tutar, es });
+  const o = C.ekstreOner(V, k, [satir(-30000, 'x'), satir(-60000, 'y'), satir(-60000, 'z')]);
+  assert.deepEqual(duz(o.map(x => [x.is, !!x.eski])), [['atla', true], ['atla', true], ['gider', false]]);
+});
+
+/* ---- Kısım ve dosya ---- */
+const dosyaK = (id, personel, o = {}) => ({ id, personel, tur: 'isg', dosyaAdi: 'egitim.pdf', ad: 'Ali Kaya egitim ' + id + '.pdf', boyut: 10, tarih: '', gecerli: '', aciklama: '', z: 1, iz: [], silindi: false, g: 1, ...o });
+
+test('ara silme ve değiştirme maaş aylarını düzeltir', () => {
+  const ml = l => l.map(([ay, tutar]) => ({ ay, tutar })), a = (ayrilma, donus) => ({ ayrilma, donus });
+  const kur = (maaslar, ...aralar) => ({ maaslar: ml(maaslar), aralar });
+  const bos = kur([['2026-01', 100], ['2026-04', 0], ['2026-07', 100]], a('2026-03-10', '2026-07-05'));
+  assert.deepEqual(duz(C.araDegis(bos, 0, null)), { maaslar: ml([['2026-01', 100]]), aralar: [] });
+  // dönüşte girilmiş farklı maaş kendi ayında kalır
+  const farkli = kur([['2026-01', 100], ['2026-04', 0], ['2026-07', 150]], a('2026-03-10', '2026-07-05'));
+  assert.deepEqual(duz(C.araDegis(farkli, 0, null).maaslar), ml([['2026-01', 100], ['2026-07', 150]]));
+  assert.deepEqual(duz(C.araDegis(bos, 0, a('2026-02-10', '2026-09-01'))), { maaslar: ml([['2026-01', 100], ['2026-03', 0], ['2026-09', 100]]), aralar: [a('2026-02-10', '2026-09-01')] });
+  assert.deepEqual(duz(C.araDegis(farkli, 0, a('2026-03-10', '2026-09-01')).maaslar), ml([['2026-01', 100], ['2026-04', 0], ['2026-09', 150]]));
+  assert.deepEqual(duz(C.araDegis(farkli, 0, a('2026-03-10', '2026-06-01')).maaslar), ml([['2026-01', 100], ['2026-04', 0], ['2026-06', 150]]));
+  // aynı ay içindeki ara maaş aylarına dokunmaz
+  const ayni = kur([['2026-01', 100]], a('2026-03-10', '2026-03-20'));
+  assert.deepEqual(duz(C.araDegis(ayni, 0, null).maaslar), ml([['2026-01', 100]]));
+  assert.deepEqual(duz(C.araDegis(ayni, 0, a('2026-03-10', '2026-06-01')).maaslar), ml([['2026-01', 100], ['2026-04', 0], ['2026-06', 100]]));
+  // iki aradan biri silinince öbürünün ayları boş kalır
+  const iki = kur([['2026-01', 100], ['2026-03', 0], ['2026-05', 100], ['2026-07', 0], ['2026-09', 100]], a('2026-02-10', '2026-05-05'), a('2026-06-10', '2026-09-05'));
+  assert.deepEqual(duz(C.araDegis(iki, 0, null)), { maaslar: ml([['2026-01', 100], ['2026-07', 0], ['2026-09', 100]]), aralar: [a('2026-06-10', '2026-09-05')] });
+});
+
+test('üçlü birleştirme: çakışmasız ve çakışmalı', () => {
+  const al = ['ad', 'tel', 'birim'], a = { ad: 'A', tel: '1', g: 1 };
+  const t = C.ucluBirlestir(a, { ad: 'A', tel: '2', birim: 'x', g: 2 }, { ad: 'B', tel: '1' }, al);
+  assert.deepEqual(duz(t), { kayit: { ad: 'B', tel: '2', birim: 'x' }, cakisan: [] });
+  const c = C.ucluBirlestir(a, { ad: 'C', tel: '1' }, { ad: 'B', tel: '1' }, al);
+  assert.deepEqual(duz(c), { kayit: { ad: 'B', tel: '1' }, cakisan: ['ad'] });
+  assert.deepEqual(duz(C.ucluBirlestir(a, { ad: 'B', tel: '1' }, { ad: 'B', tel: '1' }, al).cakisan), []);
+  assert.equal('birim' in C.ucluBirlestir({ ...a, birim: 'x' }, a, { ...a, birim: 'x' }, al).kayit, false);
+});
+
+test('kısım ve dosya: gidiş dönüş, bozuk kayıt, sürüm', () => {
+  const p = kisi('1', 'Ali', 'Kaya', 'Ofis', { birim: 'Merkez ofis' }), d = dosyaK('0a1b2c3d-1', '1', { ad: 'Ali Kaya egitim 0a1b2c3d.pdf', gecerli: '2027-01-01' });
+  const v = C.coz(C.paketle(PV({ personeller: [p], dosyalar: [d] })));
+  assert.deepEqual(duz([v.dosyalar, v.personeller[0].birim]), [[d], 'Merkez ofis']);
+  const yalin = kisi('1', 'Ali', 'Kaya', 'Ofis');
+  assert.equal('birim' in C.coz(C.paketle(PV({ personeller: [{ ...yalin, birim: '' }] }))).personeller[0], false);
+  assert.equal(C.paketSurumu(PV()), 6);
+  assert.equal(C.paketSurumu(PV({ personeller: [yalin], dosyalar: [] })), 9);
+  assert.equal(C.paketSurumu(PV({ dosyalar: [d] })), 10);
+  assert.equal(C.paketSurumu(PV({ personeller: [p] })), 10);
+  for (const b of [{ personel: '' }, { tur: 'x' }, { dosyaAdi: 'a.html' }, { ad: 'a.svg' }, { ad: '../a.pdf' }, { boyut: 0 }])
+    assert.throws(() => C.coz(C.paketle(PV({ dosyalar: [{ ...d, ...b }] }))), /dosya bozuk/, JSON.stringify(b));
+  assert.deepEqual(duz(C.farklar('personeller', yalin, p)), ['Kısım: boş → Merkez ofis']);
+});
+
+test('klasöre yazılacak ad yalnız uygulamanın verdiği biçimde kalır', () => {
+  const id = '0a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d', uygun = '100 Işık İnşaat 0a1b2c3d.jpg', yeni = 'Muhasebecim ' + id + '.jpg';
+  assert.equal(C.klasorAdi(id, uygun, 'jpg'), uygun);
+  for (const ad of ['kotu.bat', 'kotu 0a1b2c3d.bat', 'Kira sözleşmesi.jpg', '../x 0a1b2c3d.jpg', 'a:b 0a1b2c3d.jpg']) assert.equal(C.klasorAdi(id, ad, 'jpg'), yeni, ad);
+  assert.equal(C.klasorAdi('Sozlesme', 'Kira Sozlesme.pdf', 'pdf'), 'Muhasebecim Sozlesme.pdf');
+  assert.equal(C.klasorAdi('1', 'Dosya 1.pdf', 'pdf'), 'Muhasebecim 1.pdf');
+  assert.equal(C.klasorAdi('20261226', 'Tarama 20261226.pdf', 'pdf'), 'Muhasebecim 20261226.pdf');
+  assert.equal(C.klasorAdi('1798267894208-x1', 'No 17982678.jpg', 'jpg'), 'No 17982678.jpg');
+  assert.equal(C.klasorAdi('../..\\x', 'a', 'jpg'), 'Muhasebecim .. .. x.jpg');
+  assert.equal(C.klasorAdi(id, C.dosyaKlasorAdi('Ali Kaya', 'Rapor.PDF', id), 'pdf'), 'Ali Kaya Rapor 0a1b2c3d.pdf');
+  const v = C.coz(C.paketle({ ...PV({ dosyalar: [dosyaK(id, '1', { ad: 'Kira.pdf' })] }), kayitlar: [kayit({ foto: [{ id, ad: 'kotu.bat' }, { id, ad: uygun }] })] }));
+  assert.deepEqual(duz([v.kayitlar[0].foto.map(x => x.ad), v.dosyalar[0].ad]), [[yeni, uygun], 'Muhasebecim ' + id + '.pdf']);
+});
+
+test('bölümün kısımları silinmemiş kişilerden çıkar', () => {
+  const k = (id, bolum, birim, o = {}) => kisi(id, 'A', id, bolum, { birim, ...o });
+  const l = [k('1', 'Ofis', 'Şube'), k('2', 'OFİS', 'Merkez'), k('3', 'ofis', 'ŞUBE'), k('4', 'Ofis', 'Silinen', { silindi: true }), k('5', 'Şantiye', 'Kuzey Konutları'), kisi('6', 'A', 'B', 'Ofis')];
+  assert.deepEqual(duz(C.birimler(l, 'Ofis')), ['Merkez', 'Şube']);
+  assert.deepEqual(duz(C.birimler(l, 'Depo')), []);
+});
+
+test('taslak kaydındaki şantiye, kişinin kısmı olur', () => {
+  const santiyeler = [{ id: 's', ad: 'Kuzey Konutları', g: 1 }, { id: 't', ad: 'Göl Evleri', g: 1 }], yer = (tarih, santiye) => ({ tarih, santiye });
+  const k = (id, o) => kisi(id, 'Ali', id, 'Şantiye', o);
+  const personeller = [k('1', { yerler: [yer('2026-01-01', 's'), yer('2026-03-01', 't')] }), k('2', { yerler: [yer('2026-01-01', 's'), yer('2026-03-01', '')] }), k('3', { yerler: [yer('2026-01-01', 's')], birim: 'Merkez ofis' }), k('4', { yerler: [yer('2026-01-01', 'yok')] })];
+  const v = C.coz(JSON.stringify({ ...JSON.parse(C.paketle(PV({ personeller }))), santiyeler }));
+  assert.deepEqual(duz(v.personeller.map(p => [p.birim || '', 'yerler' in p])), [['Göl Evleri', false], ['', false], ['Merkez ofis', false], ['', false]]);
+  assert.equal('santiyeler' in v, false);
+  assert.doesNotMatch(C.paketle(v), /santiyeler|yerler/);
+});
+
+test('kalıcı silme dosyaları boşaltır, eski yedek diriltmez', () => {
+  const p = kisi('1', 'Ali', 'Kaya', 'Ofis', { silindi: true, g: 5 }), d = dosyaK('d1', '1', { aciklama: 'GizliNot' });
+  const eski = PV({ personeller: [p], dosyalar: [d] }), V = C.personelKaliciSil(eski, '1', 100);
+  for (const m of [C.paketle(V), C.paketle(C.birlestir(V, eski)), C.paketle(C.birlestir(eski, V))]) {
+    assert.doesNotMatch(m, /Ali|Kaya|egitim|Gizli/);
+    assert.deepEqual(duz(C.coz(m).dosyalar.map(x => [x.id, x.yok, x.silindi])), [['d1', true, true]]);
+  }
+  // tek dosya: silinmiş olan kalıcı silinir, silinmemiş olana dokunulmaz
+  const tek = PV({ personeller: [kisi('1', 'Ali', 'Kaya', 'Ofis')], dosyalar: [{ ...d, silindi: true, g: 7 }] }), T = C.dosyaKaliciSil(tek, 'd1', 100);
+  assert.equal(T.dosyalar[0].yok, true);
+  assert.equal(C.birlestir(T, PV({ dosyalar: [d] })).dosyalar[0].yok, true);
+  assert.equal(C.dosyaKaliciSil(eski, 'd1').dosyalar[0].yok, undefined);
+  // yalnız silinen dosya eski yedekten dirilmez
+  assert.equal(C.birlestir(tek, PV({ dosyalar: [d] })).dosyalar[0].silindi, true);
+});
+
+test('dosya kabulü, klasör adı ve geçerlilik yazısı', () => {
+  assert.equal(C.dosyaHatasi('a.PDF', 5), '');
+  assert.match(C.dosyaHatasi('a.html', 5), /a\.html/);
+  assert.match(C.dosyaHatasi('a.svg', 5), /a\.svg/);
+  assert.match(C.dosyaHatasi('a.pdf', 0), /boş/);
+  assert.match(C.dosyaHatasi('a.pdf', 15 * 1024 * 1024 + 1), /15 MB/);
+  assert.equal(C.dosyaKlasorAdi('Ali Kaya', 'isg: belge?.PDF', '12345678-aaaa'), 'Ali Kaya isg belge 12345678.pdf');
+  assert.equal(C.sureDurumu('', B), '');
+  assert.equal(C.sureDurumu('2026-12-23', B), 'Süresi geçti');
+  assert.equal(C.sureDurumu(B, B), 'Bugün bitiyor');
+  assert.equal(C.sureDurumu('2027-01-05', B), '12 gün kaldı');
+  assert.equal(C.sureDurumu('2027-02-01', B), '');
+});
+
+const aylik = l => l.map(([ay, tutar]) => ({ ay, tutar }));
+/* 01:100, 06:150 alan kişi 10.02'de ayrılıp 05.04'te dönmüş. */
+const araliKisi = () => {
+  const r = C.araEkle(aylik([['2026-01', 100], ['2026-06', 150]]), '2026-02-10', '2026-04-05');
+  return { maaslar: r.maaslar, aralar: [r.ara] };
+};
+const donusu = (p, donus) => C.araDegis(p, 0, { ayrilma: '2026-02-10', donus });
+
+test('ara uzayıp kısalınca ya da silinince aradaki maaş kayıtları geri gelir', () => {
+  const p = araliKisi();
+  assert.deepEqual(duz(p.maaslar), aylik([['2026-01', 100], ['2026-03', 0], ['2026-04', 100], ['2026-06', 150]]));
+  assert.equal('atilan' in p.aralar[0], false);
+  const uzun = donusu(p, '2026-08-05');
+  assert.deepEqual(duz(uzun.maaslar), aylik([['2026-01', 100], ['2026-03', 0], ['2026-08', 150]]));
+  assert.deepEqual(duz(uzun.aralar[0].atilan), aylik([['2026-06', 150]]));
+  assert.deepEqual(duz(donusu(uzun, '2026-04-05')), duz(p));
+  assert.deepEqual(duz(C.araDegis(uzun, 0, null)), { maaslar: aylik([['2026-01', 100], ['2026-06', 150]]), aralar: [] });
+});
+
+test('dönüşte girilen farklı maaş ara silinince kalır', () => {
+  const r = C.araEkle(aylik([['2026-01', 100]]), '2026-02-10', '2026-04-05');
+  const p = { maaslar: C.maasIsle(r.maaslar, '2026-04', 120), aralar: [r.ara] };
+  assert.deepEqual(duz(C.araDegis(p, 0, null).maaslar), aylik([['2026-01', 100], ['2026-04', 120]]));
+});
+
+test('dönüş erkene alınınca dönüşte girilen maaş da gelir, ara içindeki zam bunu engellemez', () => {
+  const r = C.araEkle(aylik([['2026-01', 100], ['2026-04', 120]]), '2026-02-10', '2026-08-05');
+  const p = { maaslar: C.maasIsle(r.maaslar, '2026-08', 150), aralar: [r.ara] }, erken = donusu(p, '2026-05-05');
+  assert.deepEqual(duz(erken.maaslar), aylik([['2026-01', 100], ['2026-03', 0], ['2026-05', 150]]));
+  assert.deepEqual(duz(donusu(erken, '2026-08-05').maaslar), duz(p.maaslar));
+  assert.deepEqual(duz(C.araDegis(erken, 0, null).maaslar), aylik([['2026-01', 100], ['2026-04', 120], ['2026-05', 150]]));
+});
+
+test('dönüş ayına yazılmış zam uzatıp kısaltınca kendi ayında kalır', () => {
+  const r = C.araEkle(aylik([['2026-01', 100], ['2026-08', 150]]), '2026-02-10', '2026-04-05'), p = { maaslar: r.maaslar, aralar: [r.ara] };
+  assert.deepEqual(duz(donusu(donusu(p, '2026-08-05'), '2026-04-05')), duz(p));
+});
+
+test('rastgele gidiş dönüş: ara uzatılıp geri alınınca ilk hal', () => {
+  let t = 7;
+  const n = k => (t = (t * 48271) % 2147483647) % k, ay = i => `2026-${String(i).padStart(2, '0')}`;
+  for (let tur = 0; tur < 3000; tur++) {
+    const ham = [[ay(1), 100]];
+    for (let i = 2; i <= 12; i++) if (!n(4)) { const x = 100 + 10 * n(5); if (x !== ham.at(-1)[1]) ham.push([ay(i), x]); }
+    const a = 1 + n(6), d = a + n(4), u = d + n(12 - d + 1), ayrilma = ay(a) + '-05';
+    const don = i => ay(i) + (i === a ? '-20' : '-10');
+    const r = C.araEkle(aylik(ham), ayrilma, don(d)), p = { maaslar: r.maaslar, aralar: [r.ara] };
+    const git = C.araDegis(p, 0, { ayrilma, donus: don(u) }), don_ = C.araDegis(git, 0, { ayrilma, donus: don(d) });
+    const not = JSON.stringify({ ham, a, d, u });
+    assert.deepEqual(duz(don_), duz(p), not);
+    assert.deepEqual(duz(C.araDegis(git, 0, null).maaslar), aylik(ham), not);
+  }
+});
+
+test('atilan okunur, bozuksa durur', () => {
+  const ara = { ayrilma: '2026-02-10', donus: '2026-04-05' };
+  const p = kisi('1', 'Ali', 'Kaya', 'Ofis', { aralar: [{ ...ara, atilan: aylik([['2026-03', 100]]) }] });
+  assert.deepEqual(duz(C.coz(C.paketle(PV({ personeller: [p] }))).personeller[0].aralar), p.aralar);
+  assert.deepEqual(duz(C.coz(C.paketle(PV({ personeller: [{ ...p, aralar: [{ ...ara, atilan: [] }] }] }))).personeller[0].aralar), [ara]);
+  for (const atilan of ['x', [null], [{ ay: '2026-13', tutar: 1 }], aylik([['2026-04', 1], ['2026-03', 1]])])
+    assert.throws(() => C.coz(C.paketle(PV({ personeller: [{ ...p, aralar: [{ ...ara, atilan }] }] }))), /personel bozuk/, JSON.stringify(atilan));
+});
+
+test('çek fotoğrafının kimliği ya da klasör adı dosya silmeyle silinmez', () => {
+  const V = { kayitlar: [{ foto: [{ id: 'f1', ad: 'Cek 100.jpg' }] }, {}] };
+  assert.equal(C.fotoIcerigi(V, { id: 'f1', ad: '' }), true);
+  assert.equal(C.fotoIcerigi(V, { id: 'd9', ad: 'cek 100.JPG' }), true);
+  assert.equal(C.fotoIcerigi(V, { id: 'd9', ad: 'Ali Kaya.pdf' }), false);
+  assert.equal(C.fotoIcerigi(V, { id: 'd9', ad: '' }), false);
+});
+
+test('bağlı alanlar birlikte birleşir: bir bölümün kısmı başka bölümle uyarısız eşleşmez', () => {
+  const al = ['ad', 'bolum', 'birim'], bagli = C.BAGLI.personeller;
+  const b = (acilis, guncel, yeni) => duz(C.ucluBirlestir(acilis, guncel, yeni, al, bagli));
+  const a = { ad: 'A', bolum: 'Ofis', birim: 'Muhasebe' };
+  // formda bölüm değişirken başka yerde kısım yazıldı
+  let r = b(a, { ...a, birim: 'Arşiv' }, { ad: 'A', bolum: 'Depo' });
+  assert.deepEqual(r, { kayit: { ad: 'A', bolum: 'Depo' }, cakisan: ['birim'] });
+  // formda yalnız kısım değişirken başka yerde bölüm değişti
+  r = b(a, { ad: 'A', bolum: 'Depo' }, { ...a, birim: 'Arşiv' });
+  assert.deepEqual(r, { kayit: { ad: 'A', bolum: 'Ofis', birim: 'Arşiv' }, cakisan: ['bolum', 'birim'] });
+  // burada ikisine de dokunulmadı: ikisi de güncel hâlden
+  r = b(a, { ad: 'A', bolum: 'Depo' }, { ...a, ad: 'B' });
+  assert.deepEqual(r, { kayit: { ad: 'B', bolum: 'Depo' }, cakisan: [] });
+  // yalnız burada değişti: ikisi de formdan
+  r = b(a, { ...a, ad: 'C' }, { ad: 'A', bolum: 'Depo' });
+  assert.deepEqual(r, { kayit: { ad: 'C', bolum: 'Depo' }, cakisan: [] });
+  // iki yanda aynı sonuç
+  r = b(a, { ad: 'A', bolum: 'Depo' }, { ad: 'A', bolum: 'Depo' });
+  assert.deepEqual(r.cakisan, []);
 });

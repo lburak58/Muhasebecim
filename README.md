@@ -2,9 +2,9 @@
 
 Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını, kasasını ve personelini takip ettiği bir ön muhasebe programıdır. Tek bir HTML dosyasından ibarettir. Uygulama kurulmaz, üyelik açılmaz. Dosyaya çift tıklayınca tarayıcıda açılır ve internet yokken de çalışır.
 
-[Muhasebecim 1.2.0'ı indir (Muhasebecim.html)](https://github.com/lburak58/Muhasebecim/releases/download/v1.2.0/Muhasebecim.html)
+[Muhasebecim 1.3.0'ı indir (Muhasebecim.html)](https://github.com/lburak58/Muhasebecim/releases/download/v1.3.0/Muhasebecim.html)
 
-Sürüm notları [1.2.0 sayfasında](https://github.com/lburak58/Muhasebecim/releases/tag/v1.2.0).
+Sürüm notları [1.3.0 sayfasında](https://github.com/lburak58/Muhasebecim/releases/tag/v1.3.0).
 
 ![Genel bakış sayfası](gorseller/genel-bakis.png)
 
@@ -23,9 +23,9 @@ Program Chrome ve Edge için yapıldı, Firefox ve Safari'de denenmedi. Bu iki t
 
 Kayıtlar tarayıcınızın içinde durur, hiçbir sunucuya gönderilmez. Veri dosyası seçtiyseniz her değişiklik o dosyaya da yazılır. Dosyayı OneDrive gibi ortak bir klasöre koyarsanız aynı dosyayı açan ikinci bilgisayarın kayıtları da birleşir.
 
-"Yedek indir" bütün kayıtları tek dosyaya koyar. Çek fotoğrafı eklediyseniz "Fotoğraflarla yedek indir" düğmesi fotoğrafları da aynı dosyaya alır. "Yedekten yükle" bu dosyayı geri okur. Yükleme eldeki kayıtları silmez; aynı kaydın iki hali varsa son değiştirilen kalır. Bilgisayar değiştirirken yedeği indirip yeni bilgisayarda yüklemeniz yeterlidir.
+"Yedek indir" bütün kayıtları tek dosyaya koyar, fotoğrafların ve personel dosyalarının içeriğini koymaz. Bunlardan eklediyseniz "Fotoğraf ve dosyalarla yedek indir" düğmesini kullanın. "Yedekten yükle" bu dosyayı geri okur. Yükleme eldeki kayıtları silmez; aynı kaydın iki hali varsa son değiştirilen kalır. Bilgisayar değiştirirken yedeği indirip yeni bilgisayarda yüklemeniz yeterlidir.
 
-Silinen kayıtlar "Silinen kayıtlar" bölümünden geri alınır. Silinen personelin adı, IBAN'ı ve maaşı aynı yerdeki "Kalıcı sil" düğmesiyle veriden tamamen çıkarılır; önceden indirdiğiniz yedeklerde kalır. İsterseniz parola koyabilirsiniz: kayıtlar, veri dosyası, yeni yedekler ve fotoğraflar AES-GCM ile şifrelenir. Parolayı unutursanız kayıtlar açılamaz.
+Silinen kayıtlar "Silinen kayıtlar" bölümünden geri alınır. Silinen personelin bilgileri, ödemeleri, izinleri ve dosyaları aynı yerdeki "Kalıcı sil" düğmesiyle veriden tamamen çıkarılır; önceden indirdiğiniz yedeklerde kalır. İsterseniz parola koyabilirsiniz: kayıtlar, veri dosyası, yeni yedekler, fotoğraflar ve personel dosyaları AES-GCM ile şifrelenir. Parolayı unutursanız kayıtlar açılamaz.
 
 ![Veri dosyası, fotoğraf klasörü ve yedek ayarları](gorseller/yedek.png)
 
@@ -33,7 +33,7 @@ Silinen kayıtlar "Silinen kayıtlar" bölümünden geri alınır. Silinen perso
 
 Yeni dosyayı eskisini açtığınız tarayıcıda açın, kayıtlar kendiliğinden gelir. Başka bir bilgisayarda ya da tarayıcıda eski sürümden yedek indirip yenisinde "Yedekten yükle" düğmesini kullanın. Parola koyduysanız aynı parola geçerlidir.
 
-İlk personeli girene kadar 1.0 ve 1.1 sürümleri de aynı kayıtları açar. Personel girildikten sonra bu sürümler uyarı verir ve kayıtlara dokunmaz. Veri dosyasını birkaç bilgisayarda kullanıyorsanız hepsinde yeni sürüme geçin.
+İlk personeli girene kadar 1.0 ve 1.1 sürümleri de aynı kayıtları açar. Personel girildikten sonra bu sürümler uyarı verir ve kayıtlara dokunmaz. Maaş ödemesi, izin, dosya, telefon gibi 1.3.0 ile gelen alanlardan biri kullanılınca 1.2.0 da aynı uyarıyı verir. Veri dosyasını birkaç bilgisayarda kullanıyorsanız hepsinde yeni sürüme geçin.
 
 ### Bütün verileri silmek
 
@@ -51,7 +51,7 @@ Programın sunucusu, üyeliği ve kullanım takibi yoktur. İndirdiğiniz dosyan
 
 Program kendi başına yalnız iki kur adresine bağlanır ve onlara kayıt göndermez. Geçmiş tarihli bir kur istendiğinde o gün adrese yazılır. Dosyanın içindeki güvenlik politikası tarayıcıya başka adreslere veri göndermeyi ve yabancı kod çalıştırmayı yasaklar. "WhatsApp'ta aç" ya da "E-posta yaz" düğmesine basarsanız hatırlatma metni ve alıcı o uygulamaya geçer.
 
-Parola koymadığınız sürece aynı Windows hesabını kullanan kişiler kayıtları, personel girdiyseniz IBAN ve maaşları da açabilir. Aynı tarayıcıda açılan başka bir yerel HTML dosyası da onları okuyabilir. Bilgisayarı paylaşıyorsanız ya da veri dosyasını ortak klasörde tutuyorsanız "Ayarlar ve yedek" altından parola koyun.
+Parola koymadığınız sürece aynı Windows hesabını kullanan kişiler kayıtları, personel girdiyseniz IBAN'ları, maaşları ve eklediğiniz kimlik, sağlık raporu gibi dosyaları da açabilir. Aynı tarayıcıda açılan başka bir yerel HTML dosyası da onları okuyabilir. Bilgisayarı paylaşıyorsanız ya da veri dosyasını ortak klasörde tutuyorsanız "Ayarlar ve yedek" altından parola koyun.
 
 GitHub'da soru ya da hata yazarken veri dosyanızı, yedeğinizi ve gerçek kayıtların görüntüsünü eklemeyin. Orada yazılanları herkes görür.
 
@@ -119,19 +119,29 @@ Kira, maaş, akaryakıt gibi giderler kategoriyle girilir. Her ay tekrarlayan ö
 
 ## Nakit akışı
 
-Açık çek, senet ve faturalar ile düzenli ödemeler vade aylarına dağıtılır. Bugün eldeki paradan başlanarak her ayın sonunda ne kalacağı hesaplanır.
+Açık çek, senet ve faturalar ile düzenli ödemeler vade aylarına dağıtılır. Bugün eldeki paradan başlanarak her ayın sonunda ne kalacağı hesaplanır. "Maaşları dahil et" kutusu gelecek ayların maaşlarını seçtiğiniz maaş gününe göre ekler.
 
 ![Aylara göre nakit akışı](gorseller/nakit-akisi.png)
 
 ## Personel
 
-Çalışanların adı, bölümü, mesleği, IBAN'ı ve aylık net maaşı tutulur. Şantiye ve Ofis bölümleri hazır gelir, yenisini kendiniz yazabilirsiniz. Her bölüm sayfanın üstünde bir sekmedir; sekmeye basınca o bölümdeki kişiler, sayıları ve maaş toplamı görünür. Liste mesleğe göre de süzülür.
-
-IBAN'ın denetim rakamları kontrol edilir, yanlış yazılan numara kaydedilmez. Maaşın geçerli olduğu ay seçilir, zam yapıldığında önceki aylar eski tutarda kalır.
+Çalışanların adı, bölümü, mesleği, telefonu, IBAN'ı, işe giriş tarihi ve aylık net maaşı tutulur. Bölüm adını kendiniz yazarsınız. Bölümün yanında o bölümün adını taşıyan bir kutu açılır: bölüme Şantiye yazarsanız kişinin hangi şantiyede çalıştığını, Ofis yazarsanız hangi ofiste olduğunu oradan seçer ya da yeni kayıt girersiniz. İkisi de listede satırın üstünden değiştirilebilir. Bölüm başlığındaki "Kişi ekle" düğmesi formu o bölüm yazılı olarak açar.
 
 ![Bölümlere ayrılmış personel listesi](gorseller/personel.png)
 
-İşten ayrılan kişiye ayrılma tarihi girilir. Kişi listeden ve sayıdan çıkar, "Ayrılanlar" sekmesine geçer. Ayrıldığı ayın maaşı tam sayılır, sonraki aylar sayılmaz.
+IBAN'ın denetim rakamları kontrol edilir, yanlış yazılan numara kaydedilmez. Maaşın geçerli olduğu ay seçilir, zam yapıldığında önceki aylar eski tutarda kalır. "Toplu zam" listedeki kişilere aynı oranı uygular.
+
+Kişinin adına basınca kendi sayfası açılır. İSG eğitim belgesi, sağlık raporu, sözleşme gibi dosyalar burada durur; geçerlilik tarihi girilen belgede bitime 30 gün kala uyarı çıkar. Dosya bu sayfadan ya da personel formundan eklenir. PDF, resim, Word ve Excel kabul edilir, bir dosya en çok 15 MB olabilir.
+
+![Kişinin dosyaları, maaş durumu ve hareketleri](gorseller/personel-kisi.png)
+
+"Maaş ödemeleri" sekmesi seçilen ayda kime ne kadar ödendiğini ve ne kaldığını gösterir. Avans, prim, fazla mesai ve kesinti girilir, ödeme listesi IBAN'larla birlikte yazdırılır. Kasa ya da banka seçilirse ödeme o hesaptan düşer.
+
+![Bir ayın maaş ödemeleri](gorseller/personel-odeme.png)
+
+"İzinler" sekmesinde yıllık izin hakkı, kullanılan ve kalan gün, rapor ve ücretsiz izin durur.
+
+İşten ayrılan kişiye ayrılma tarihi girilir. Kişi listeden ve sayıdan çıkar, "Ayrılanlar" sekmesine geçer. İşe giriş tarihi yazılmışsa giriş ve ayrılış ayının maaşı çalışılan güne göre hesaplanır, yazılmamışsa ayrıldığı ay tam sayılır.
 
 Program bordro, SGK ve vergi hesabı yapmaz.
 
