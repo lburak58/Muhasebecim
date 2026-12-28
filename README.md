@@ -32,12 +32,12 @@ Aşağıdaki değerler 28.12.2026'da 0.3.2 ile, AMD Ryzen 5 9600X işlemcili bir
 | Boşta 12 saniyede harcanan işlemci süresi | 0 ms | 0 ms |
 | Pencerenin açılması (5 denemenin ortancası) | 123 ms | 193 ms |
 | Sayfalar arasında geçiş, en uzun | | 16 ms |
-| 10.000 çekte arama, tuş başına | | ortalama 4 ms, en uzun 7 ms |
+| 10.000 çekte arama, tuş başına | | ortalama 4 ms, en uzun 13 ms |
 | "Çıkış yap" sonrası bellek (10.000 çek) | | 9,7 MB |
 
 İndirilen dosya 22 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
 
-Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 36 MB oldu.
+Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 36 MB oldu; 1.500 tekrara kadar 37 MB sınırını aşmadı.
 
 ## Testler
 
