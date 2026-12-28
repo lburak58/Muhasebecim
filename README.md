@@ -1,14 +1,16 @@
-# Muhasebecim
+<h1><img src="gorseller/logo.png" alt="Muhasebecim logosu" width="52" align="center"> Muhasebecim</h1>
 
-Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını, kasasını ve personelini takip ettiği bir ön muhasebe programıdır. Windows'ta çalışır, tek bir dosyadır. Kurulum ve üyelik istemez, kayıtlar bilgisayarınızda kalır.
+Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını, kasasını ve personelini takip ettiği bir ön muhasebe programıdır. Rust ile yazılmış bir Windows programıdır ve tek dosyadan oluşur. Kurulum ve üyelik istemez, kayıtlar bilgisayarınızda kalır.
 
-### [Muhasebecim'i indir (Windows, 22 MB)](https://github.com/lburak58/Muhasebecim-Windows/releases/latest/download/Muhasebecim.exe)
+### [Muhasebecim'i indir (Windows, 22 MB)](../../releases/latest/download/Muhasebecim.exe)
 
-Sürüm notları ve önceki sürümler [sürümler sayfasında](https://github.com/lburak58/Muhasebecim-Windows/releases).
+Sürüm notları ve önceki sürümler [sürümler sayfasında](../../releases).
 
 ![Genel bakış sayfası](gorseller/genel-bakis.png)
 
 Bu sayfadaki görüntülerde yer alan firmalar, kişiler, tutarlar ve hesap numaraları uydurmadır.
+
+[Başlarken](#başlarken) · [Hız ve kaynak kullanımı](#hız-ve-kaynak-kullanımı) · [Testler](#testler) · [Özellikler](#özellikler) · [Kayıtlarınızın güvenliği](#kayıtlarınızın-güvenliği)
 
 ## Başlarken
 
@@ -18,53 +20,161 @@ Bu sayfadaki görüntülerde yer alan firmalar, kişiler, tutarlar ve hesap numa
 
 Kayıtlar Belgeler içindeki `Muhasebecim` klasöründe durur. Klasör Ayarlar'dan değiştirilir. Program 64 bit Windows 11'de denendi.
 
-## Çek ve senet
+## Hız ve kaynak kullanımı
 
-Alınan ve verilen çekler ile senetler vade ya da verilme tarihine göre aylara ayrılır. Durum satırdan değiştirilir, kısmi tahsilat ve ödeme girilir, evrakın fotoğrafı eklenir. Seçilen çekler için bordro PDF'i hazırlanır, vadeler takvim dosyasına aktarılır.
+Program Rust ile derlenmiş makine kodudur. İçinde tarayıcı çalıştırmaz, ekran kartına ihtiyaç duymaz. Boşta dururken işlemci kullanmaz.
+
+Aşağıdaki değerler 28.12.2026'da 0.3.2 ile, AMD Ryzen 5 9600X işlemcili bir Windows 11 bilgisayarda ölçüldü. Büyük kayıt sütununda 10.000 çek, 5.000 cari hareket, 2.000 fatura, 1.000 not ve 100 personel vardır.
+
+| Ölçüm | Yeni başlayan, boş kayıt | Büyük kayıt |
+|---|---|---|
+| Kullanılan bellek | 9,4 MB | 22,3 MB |
+| Boşta 12 saniyede harcanan işlemci süresi | 0 ms | 0 ms |
+| Pencerenin açılması (5 denemenin ortancası) | 123 ms | 193 ms |
+| Sayfalar arasında geçiş, en uzun | | 16 ms |
+| 10.000 çekte arama, tuş başına | | ortalama 4 ms, en uzun 7 ms |
+| "Çıkış yap" sonrası bellek (10.000 çek) | | 9,7 MB |
+
+İndirilen dosya 22 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
+
+Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 36 MB oldu.
+
+## Testler
+
+Aynı kaynak kod üzerinde 28.12.2026'da yapılan son denetimin sonuçları:
+
+| Test | Kapsam | Sonuç |
+|---|---|---|
+| Birim ve bütünlük testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, parola ve şifreleme, telefonla eşitleme, yedek ve veri biçimi | 152 test geçti, kalan yok |
+| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 561 kontrol geçti, kalan yok |
+| Kod çözümlemesi | Rust'ın clippy aracı | Uyarı yok |
+| İmza | Yayımlanan dosyanın kendi imzasını doğrulaması | Geçerli |
+| Eski veriden geçiş | Önceki biçimdeki kayıt dosyasının açılması, ilk kayıtta çevrilmesi, geçiş yedeğinin eskisiyle karşılaştırılması | Geçti |
+
+Süre ölçen ya da özel ortam isteyen 4 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi. Bağımsız bir güvenlik denetimi yapılmadı.
+
+## Özellikler
+
+### Çek ve senet
+
+Alınan ve verilen çekler ile senetler vade ya da verilme tarihine göre aylara ayrılır. Durum satırdan değiştirilir, kısmi tahsilat ve ödeme girilir.
 
 ![Çek ve senet listesi](gorseller/cek-senet.png)
 
-## Cari hesaplar
+Kayıt formunda birer ay arayla birden çok çek girilebilir, evrakın ön ve arka yüzünün fotoğrafı eklenir. Müşteriden alınan ya da bankaya verilen çekler için bordro PDF'i hazırlanır. Vadeler takvim dosyasına aktarılır.
 
-Her firmanın borcu, alacağı ve bakiyesi hesap ekstresinde görünür. Tahsilat ya da ödeme seçilen faturalara dağıtılır, artan tutar avans olarak tutulabilir. Dövizli hesaplar kendi para biriminde izlenir. Mutabakat mektubu ve ödeme hatırlatması aynı sayfadan hazırlanır.
+<img src="gorseller/cek-formu.png" alt="Çek kaydı formu" width="49%"> <img src="gorseller/bordro.png" alt="Çek bordrosu hazırlama" width="49%">
+
+Firma dökümü, her firmanın alınan ve verilen çeklerini, açık kalan tutarı ve aradaki farkı gösterir.
+
+![Firma dökümü](gorseller/firma-dokumu.png)
+
+### Cari hesaplar
+
+Her firmanın borcu, alacağı ve bakiyesi hesap ekstresinde görünür. Dövizli hesaplar kendi para biriminde izlenir. Mutabakat mektubu ve ödeme hatırlatması aynı sayfadan hazırlanır.
 
 ![Bir firmanın hesap ekstresi](gorseller/cari-ekstre.png)
 
-## Fatura, teklif ve stok
+Tahsilat ya da ödeme en eski vadeden başlayarak ya da sizin seçtiğiniz faturalara dağıtılır. Artan tutar avans olarak tutulabilir.
 
-Satış ve alış faturaları, iadeler, teklifler, siparişler ve irsaliyeler kalemleriyle girilir. Stok bu kalemlerden hesaplanır, depolar arası aktarım ve sayım yapılır. Program e-Fatura kesmez; elinizdeki e-Fatura dosyasını okuyup kayda çevirir.
+![Tahsilatın faturalara dağıtılması](gorseller/fatura-dagitimi.png)
+
+### Fatura ve teklif
+
+Satış ve alış faturaları, iadeler, teklifler, siparişler ve irsaliyeler kalemleriyle girilir. KDV, iskonto ve tevkifat hesaplanır.
 
 ![Satış faturaları](gorseller/faturalar.png)
 
-## Kasa, banka ve nakit akışı
+Fatura formu kalemlerden toplamı hesaplar ve eldeki stoku gösterir. Belge PDF olarak kaydedilir. Program e-Fatura kesmez, PDF çıktısı resmî fatura yerine geçmez.
 
-Kasa, banka hesabı ve kredi kartı bakiyeleri tek listede durur. Banka ekstresi Excel ya da CSV dosyasından okunur ve ekstre bakiyesiyle karşılaştırılır. Nakit akışı, açık çek, senet ve faturaları vade ayına göre toplayıp her ay sonunda ne kalacağını gösterir.
+<img src="gorseller/fatura-formu.png" alt="Fatura formu" width="49%"> <img src="gorseller/fatura-ciktisi.png" alt="Faturanın PDF çıktısı" width="49%">
+
+### Stok
+
+Stok miktarı ve ortalama maliyet, fatura kalemlerinden ve stok hareketlerinden hesaplanır. Sayım girilir, depolar arası aktarım yapılır, en az miktarın altına düşen ürünler uyarı verir.
+
+![Stok listesi](gorseller/stok.png)
+
+![Stok sayımı](gorseller/stok-hareketi.png)
+
+### Kasa, banka, gelir ve gider
+
+Nakit kasa, banka hesabı, POS ve kredi kartı bakiyeleri tek listede durur.
+
+![Kasa ve banka hesapları](gorseller/kasa-banka.png)
+
+Kira ve abonelik gibi düzenli ödemeler günü gelince listede bekler. Personel maaşları istenirse gidere katılır.
+
+![Maaşların dahil edildiği gelir gider sayfası](gorseller/gelir-gider.png)
+
+### Nakit akışı
+
+Açık çek, senet ve faturalar ile düzenli ödemeler vade ayına göre toplanır ve her ay sonunda ne kalacağı görünür.
 
 ![Nakit akışı](gorseller/nakit-akisi.png)
 
-## Personel
+### Personel
 
-Çalışanlar bölümlerine göre listelenir. Maaş ödemeleri, avanslar, izinler ve kişiye ait dosyalar tutulur. Program bordro, SGK ve vergi hesabı yapmaz.
+Çalışanlar bölümlerine göre listelenir, istenirse kart görünümüne geçilir. Toplu zam yapılabilir.
 
 ![Personel listesi](gorseller/personel.png)
 
-## Notlar
+![Personel kartları](gorseller/personel-kart.png)
 
-Notlara tarih ve etiket eklenir, etikete göre aranır. Açık ve koyu görünüm vardır.
+Kişinin sayfasında maaş durumu, avansları, izinleri ve dosyaları vardır. İSG eğitim belgesi ya da sağlık raporu gibi dosyalar kişiye eklenir. Program bordro, SGK ve vergi hesabı yapmaz.
 
-![Koyu görünümde notlar](gorseller/notlar-koyu.png)
+<img src="gorseller/personel-kisi.png" alt="Kişinin dosyaları ve maaş durumu" width="49%"> <img src="gorseller/maas-odemeleri.png" alt="Bir ayın maaş ödemeleri" width="49%">
 
-## Raporlar ve çıktılar
+### İçe aktarma
 
-KDV özeti, gelir ve gider, firmalara satış ve ürün satışları raporları PDF ya da Excel olarak kaydedilir. KDV özeti ön bilgidir, beyanname yerine geçmez.
+Banka ekstresi Excel ya da CSV dosyasından okunur. Program her satır için işlem ve firma önerir, daha önce girilmiş benzer hareketleri işaretler, açılış ve kapanış bakiyesini karşılaştırır. e-Fatura dosyaları ve hazır Excel listeleri de aynı sayfadan alınır.
+
+![Banka ekstresinden gelen öneriler](gorseller/banka-ekstresi.png)
+
+### Raporlar
+
+KDV özeti, gelir ve gider, alacak, borç, firmalara satış, ürün satışları, maaş ve kalemsiz belgeler raporları PDF ya da Excel olarak kaydedilir. KDV özeti ön bilgidir, beyanname yerine geçmez.
+
+<img src="gorseller/rapor-kdv.png" alt="KDV özeti raporu" width="49%"> <img src="gorseller/rapor-urun.png" alt="Ürün satışları raporu" width="49%">
+
+### Arama ve notlar
+
+Ctrl+K ile açılan pencere firmaları, çekleri, ürünleri, hesapları ve personeli birlikte arar.
+
+![Arama penceresi](gorseller/arama.png)
+
+Notlara tarih ve etiket eklenir, etikete göre aranır. Günü gelen not Genel bakış sayfasında görünür.
+
+![Notlar ve etiketler](gorseller/notlar.png)
+
+### Kurlar
+
+Kur elle yazılır ya da düğmeyle güncellenir. Dört saatte bir kendiliğinden güncelleme isteğe bağlıdır.
+
+![Kurlar](gorseller/kurlar.png)
+
+### Ayarlar ve görünüm
+
+Şirket bilgileri, parola ekranında görünecek şirket logosu, masaüstü kısayolu, yedek ve kayıt seçenekleri Ayarlar'dadır. Performans bölümü programın o anda kullandığı belleği gösterir.
+
+<img src="gorseller/ayarlar.png" alt="Şirket ayarları" width="49%"> <img src="gorseller/performans.png" alt="Performans bölümü" width="49%">
+
+Açık ve koyu görünüm vardır.
+
+<img src="gorseller/koyu-gorunum.png" alt="Koyu görünümde Genel bakış" width="49%"> <img src="gorseller/notlar-koyu.png" alt="Koyu görünümde notlar" width="49%">
 
 ## Kayıtlarınızın güvenliği
 
 - Kayıtlar hiçbir sunucuya gönderilmez. Program internete yalnız döviz kuru almak için bağlanır; otomatik kur güncellemesi kapalı gelir. WhatsApp hatırlatması seçerseniz mesaj tarayıcınızda açılır, göndermek size kalır.
 - Parola koyarsanız kayıtlar AES-256 ile şifrelenir. Unutulan parola kurtarılamaz.
 - "Çıkış yap" düğmesi kayıtları kapatır ve parola ekranına döner.
-- Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam yedek Ayarlar'dan alınır. Yedeğin bir kopyasını başka bir diskte saklayın.
 - Program açılırken kendi dosyasının imzasını denetler, değiştirilmiş bir kopya açılmaz.
+
+![Parola ekranı](gorseller/parola-ekrani.png)
+
+Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam yedek Ayarlar'dan alınır. Yedeğin bir kopyasını başka bir diskte saklayın.
+
+![Veri klasörü ve yedek ayarları](gorseller/yedek.png)
 
 ## Tarayıcı sürümünden ya da eski sürümden geçiş
 
