@@ -1,8 +1,8 @@
 <h1><img src="gorseller/logo.png" alt="Muhasebecim logosu" width="52" align="center"> Muhasebecim</h1>
 
-Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını, kasasını ve personelini takip ettiği bir ön muhasebe programıdır. Rust ile yazılmış bir Windows programıdır ve tek dosyadan oluşur. Kurulum ve üyelik istemez, kayıtlar bilgisayarınızda kalır.
+Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını, kasasını, projelerini ve personelini takip ettiği bir ön muhasebe programıdır. Rust ile yazılmış bir Windows programıdır ve tek dosyadan oluşur. Kurulum ve üyelik istemez, kayıtlar bilgisayarınızda kalır.
 
-### [Muhasebecim'i indir (Windows, 22 MB)](../../releases/latest/download/Muhasebecim.exe)
+### [Muhasebecim'i indir (Windows, 26 MB)](../../releases/latest/download/Muhasebecim.exe)
 
 Sürüm notları ve önceki sürümler [sürümler sayfasında](../../releases).
 
@@ -24,34 +24,34 @@ Kayıtlar Belgeler içindeki `Muhasebecim` klasöründe durur. Klasör Ayarlar'd
 
 Program Rust ile derlenmiş makine kodudur. İçinde tarayıcı çalıştırmaz, ekran kartına ihtiyaç duymaz. Boşta dururken işlemci kullanmaz.
 
-Aşağıdaki değerler 28.12.2026'da 0.3.2 ile, AMD Ryzen 5 9600X işlemcili bir Windows 11 bilgisayarda ölçüldü. Büyük kayıt sütununda 10.000 çek, 5.000 cari hareket, 2.000 fatura, 1.000 not ve 100 personel vardır.
+Aşağıdaki değerler 30.12.2026'da 0.10.3 ile, AMD Ryzen 5 9600X işlemcili bir Windows 11 bilgisayarda ölçüldü. Büyük kayıt sütununda 10.000 çek, 5.000 cari hareket, 2.000 fatura, 1.000 not ve 100 personel vardır.
 
 | Ölçüm | Yeni başlayan, boş kayıt | Büyük kayıt |
 |---|---|---|
-| Kullanılan bellek | 9,4 MB | 22,3 MB |
+| Kullanılan bellek | 9,7 MB | 22,7 MB |
 | Boşta 12 saniyede harcanan işlemci süresi | 0 ms | 0 ms |
-| Pencerenin açılması (5 denemenin ortancası) | 123 ms | 193 ms |
-| Sayfalar arasında geçiş, en uzun | | 16 ms |
-| 10.000 çekte arama, tuş başına | | ortalama 4 ms, en uzun 13 ms |
-| "Çıkış yap" sonrası bellek (10.000 çek) | | 9,7 MB |
+| Asıl pencerenin görünmesi (5 denemenin ortancası) | 184 ms | 295 ms |
+| Sayfalar arasında geçiş, en uzun | | 23 ms |
+| 10.000 çekte arama | | ortalama 6 ms, en uzun 9 ms |
 
-İndirilen dosya 22 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
+İndirilen dosya 26 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
 
-Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 36 MB oldu; 1.500 tekrara kadar 37 MB sınırını aşmadı.
+Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 42 MB oldu.
 
 ## Testler
 
-Aynı kaynak kod üzerinde 28.12.2026'da yapılan son denetimin sonuçları:
+Aynı kaynak kod üzerinde 30.12.2026'da yapılan son denetimin sonuçları:
 
 | Test | Kapsam | Sonuç |
 |---|---|---|
-| Birim ve bütünlük testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, parola ve şifreleme, telefonla eşitleme, yedek ve veri biçimi | 152 test geçti, kalan yok |
-| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 561 kontrol geçti, kalan yok |
+| Birim ve bütünlük testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, parola ve şifreleme, telefonla eşitleme, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 228 test geçti, kalan yok |
+| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 635 kontrol geçti, kalan yok |
 | Kod çözümlemesi | Rust'ın clippy aracı | Uyarı yok |
+| Veri sızıntısı taraması | Kaynak kodda ve yayımlanan dosyada izinsiz ağ adresi, pano ya da klavye izleme çağrısı aranması | Bulunmadı |
 | İmza | Yayımlanan dosyanın kendi imzasını doğrulaması | Geçerli |
 | Eski veriden geçiş | Önceki biçimdeki kayıt dosyasının açılması, ilk kayıtta çevrilmesi, geçiş yedeğinin eskisiyle karşılaştırılması | Geçti |
 
-Süre ölçen ya da özel ortam isteyen 4 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi. Bağımsız bir güvenlik denetimi yapılmadı.
+Süre ölçen ya da özel ortam isteyen 5 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi. Bağımsız bir güvenlik denetimi yapılmadı.
 
 ## Özellikler
 
@@ -71,13 +71,21 @@ Firma dökümü, her firmanın alınan ve verilen çeklerini, açık kalan tutar
 
 ### Cari hesaplar
 
-Her firmanın borcu, alacağı ve bakiyesi hesap ekstresinde görünür. Dövizli hesaplar kendi para biriminde izlenir. Mutabakat mektubu ve ödeme hatırlatması aynı sayfadan hazırlanır.
+Her firmanın borcu, alacağı ve bakiyesi hesap ekstresinde görünür. Dövizli hesaplar kendi para biriminde izlenir. Ödeme hatırlatması aynı sayfadan hazırlanır.
 
 ![Bir firmanın hesap ekstresi](gorseller/cari-ekstre.png)
 
 Tahsilat ya da ödeme en eski vadeden başlayarak ya da sizin seçtiğiniz faturalara dağıtılır. Artan tutar avans olarak tutulabilir.
 
 ![Tahsilatın faturalara dağıtılması](gorseller/fatura-dagitimi.png)
+
+Firmaya bir risk limiti konabilir. Risk, açık alacak ile bekleyen çek, senet ve siparişlerin toplamıdır. Hangilerinin sayılacağı firma başına seçilir, limiti aşan firmalar listede işaretlenir.
+
+![Firma risk limitleri](gorseller/risk.png)
+
+Mutabakat mektubu PDF olarak hazırlanır. Firmanın yanıtı, bildirdiği bakiye ve fark aynı listede izlenir.
+
+![Cari mutabakat takibi](gorseller/mutabakat.png)
 
 ### Fatura ve teklif
 
@@ -125,6 +133,24 @@ Kişinin sayfasında maaş durumu, avansları, izinleri ve dosyaları vardır. �
 
 <img src="gorseller/personel-kisi.png" alt="Kişinin dosyaları ve maaş durumu" width="49%"> <img src="gorseller/maas-odemeleri.png" alt="Bir ayın maaş ödemeleri" width="49%">
 
+### Proje ve maliyet
+
+Fatura satırları, giderler, stok çıkışları ve maaş ödemeleri projelere yüzde ya da tutar olarak dağıtılır. Sayfa her projenin bütçesini, gelirini, maliyetini ve kârını gösterir.
+
+![Projelerin bütçe ve kâr tablosu](gorseller/projeler.png)
+
+Sözleşme kalemleri için aylık dönem kaydı açılır, kesinti ve teminat düşülür, kayıt ilgili faturaya bağlanır. Araç giderleri kilometre ya da saat kullanımına göre projelere bölünür. Kredi taksitlerinde anapara, faiz ve masraf ayrı tutulur; ödenen taksit banka hareketiyle eşleştirilir.
+
+<img src="gorseller/sozlesmeler.png" alt="Sözleşmelerin dönem kayıtları" width="49%"> <img src="gorseller/krediler.png" alt="Kredi taksit planı" width="49%">
+
+Barkod okuyucuyla sayım, depolar arası aktarım ve iade yapılır. Koli gibi birimlere çarpan verilir, etiket Code 39 olarak kaydedilir.
+
+![Barkod listesi ve tarama](gorseller/barkod.png)
+
+Fiş fotoğrafındaki firma, tarih, tutar ve KDV, Windows'un kendi metin tanıma özelliğiyle bilgisayarınızda okunur. Okunan değerler taslaktır. Okunamayan alan boş kalır, tutarlar geniş boşlukla yazılmış fişlerde bu olabilir. Siz onaylamadan gider kaydı oluşmaz.
+
+![Fişten hazırlanan gider taslağı](gorseller/fis.png)
+
 ### İçe aktarma
 
 Banka ekstresi Excel ya da CSV dosyasından okunur. Program her satır için işlem ve firma önerir, daha önce girilmiş benzer hareketleri işaretler, açılış ve kapanış bakiyesini karşılaştırır. e-Fatura dosyaları ve hazır Excel listeleri de aynı sayfadan alınır.
@@ -136,6 +162,14 @@ Banka ekstresi Excel ya da CSV dosyasından okunur. Program her satır için iş
 KDV özeti, gelir ve gider, alacak, borç, firmalara satış, ürün satışları, maaş ve kalemsiz belgeler raporları PDF ya da Excel olarak kaydedilir. KDV özeti ön bilgidir, beyanname yerine geçmez.
 
 <img src="gorseller/rapor-kdv.png" alt="KDV özeti raporu" width="49%"> <img src="gorseller/rapor-urun.png" alt="Ürün satışları raporu" width="49%">
+
+### Dönem kilidi, müşavir paketi ve işlem geçmişi
+
+Kapatılan ayın kayıtları düzenlenemez ve silinemez. Ayı yeniden açmak için gerekçe yazılır. Seçilen ayın belgeleri, banka hareketleri ve eksik listesi, mali müşavire verilmek üzere iki Excel dosyası ve bir PDF özetle tek ZIP dosyasında toplanır. Program bu dosyayı kendiliğinden göndermez.
+
+İşlem geçmişi, hangi kaydın ne zaman ve kim tarafından eklendiğini, değiştirildiğini ya da silindiğini tutar ve içinde arama yapılır.
+
+![Dönem kilidi, müşavir paketi ve işlem geçmişi](gorseller/donem-gecmis.png)
 
 ### Arama ve notlar
 
@@ -163,6 +197,16 @@ Açık ve koyu görünüm vardır.
 
 <img src="gorseller/koyu-gorunum.png" alt="Koyu görünümde Genel bakış" width="49%"> <img src="gorseller/notlar-koyu.png" alt="Koyu görünümde notlar" width="49%">
 
+### Ekip ve işlemler (deneme)
+
+Bu bölüm deneme aşamasındadır, gerçek muhasebe işinde kullanmayın. Parolalı bir şirkette üyelere kendi parolalarıyla açılan paketler verilir, üyelerin önerileri siz onaylayınca kayda geçer. e-Belge kuyruğu yalnız bilgisayarınızda çalışır: entegratöre ya da Gelir İdaresi'ne bağlanmaz, resmî belge üretmez.
+
+![e-Belge kuyruğu denemesi](gorseller/deneme-kuyruk.png)
+
+Kart tahsilatı, pazaryeri siparişi, defter, sabit kıymet, bordro ve üretim sekmeleri yalnız uydurma kayıtlı örnek şirkette açılır. Bunları görmek için [sürüm sayfasındaki](../../releases/latest) `Ornek-Sirket.zip` dosyasını indirin, içindekileri `Muhasebecim.exe` ile aynı klasöre çıkarın ve `Ornek-Sirket.cmd` dosyasını açın. Örnek şirketin parolası `denemesahibi2026`.
+
+![Üretim denemesi](gorseller/deneme-uretim.png)
+
 ## Kayıtlarınızın güvenliği
 
 - Kayıtlar hiçbir sunucuya gönderilmez. Program internete yalnız döviz kuru almak için bağlanır; otomatik kur güncellemesi kapalı gelir. WhatsApp hatırlatması seçerseniz mesaj tarayıcınızda açılır, göndermek size kalır.
@@ -178,7 +222,7 @@ Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam ye
 
 ## Tarayıcı sürümünden ya da eski sürümden geçiş
 
-Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.3.2 veri dosyasını ilk kayıtta yeni biçime çevirir ve eski sürümler bu dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
+Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.10.3, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.3.2 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
 
 ## Lisans
 
