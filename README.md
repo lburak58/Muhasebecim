@@ -44,14 +44,15 @@ Aynı kaynak kod üzerinde 30.12.2026'da yapılan son denetimin sonuçları:
 
 | Test | Kapsam | Sonuç |
 |---|---|---|
-| Birim ve bütünlük testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, parola ve şifreleme, telefonla eşitleme, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 228 test geçti, kalan yok |
-| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 635 kontrol geçti, kalan yok |
+| Birim ve bütünlük testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, parola ve şifreleme, telefonla eşitleme, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 237 test geçti, kalan yok |
+| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 637 kontrol geçti, kalan yok |
+| Fiş okuma ölçümü | Bilgisayarda hazırlanmış 624 uydurma fişte toplam ve KDV, 1.248 tutar | 679 doğru, 569 boş, yanlış okunan yok |
 | Kod çözümlemesi | Rust'ın clippy aracı | Uyarı yok |
 | Veri sızıntısı taraması | Kaynak kodda ve yayımlanan dosyada izinsiz ağ adresi, pano ya da klavye izleme çağrısı aranması | Bulunmadı |
 | İmza | Yayımlanan dosyanın kendi imzasını doğrulaması | Geçerli |
 | Eski veriden geçiş | Önceki biçimdeki kayıt dosyasının açılması, ilk kayıtta çevrilmesi, geçiş yedeğinin eskisiyle karşılaştırılması | Geçti |
 
-Süre ölçen ya da özel ortam isteyen 5 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi. Bağımsız bir güvenlik denetimi yapılmadı.
+Süre ölçen ya da özel ortam isteyen 7 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme, gerçek fiş fotoğrafı ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi. Bağımsız bir güvenlik denetimi yapılmadı.
 
 ## Özellikler
 
@@ -147,7 +148,7 @@ Barkod okuyucuyla sayım, depolar arası aktarım ve iade yapılır. Koli gibi b
 
 ![Barkod listesi ve tarama](gorseller/barkod.png)
 
-Fiş fotoğrafındaki firma, tarih, tutar ve KDV, Windows'un kendi metin tanıma özelliğiyle bilgisayarınızda okunur. Okunan değerler taslaktır. Okunamayan alan boş kalır, tutarlar geniş boşlukla yazılmış fişlerde bu olabilir. Siz onaylamadan gider kaydı oluşmaz.
+Fiş fotoğrafındaki firma, tarih, tutar ve KDV, Windows'un kendi metin tanıma özelliğiyle bilgisayarınızda okunur. Okunan değerler taslaktır. Emin olunmayan tutar boş kalır; ₺ simgesi rakama bitişikse ya da yazı çok küçükse elle yazmanız gerekir. Siz onaylamadan gider kaydı oluşmaz.
 
 ![Fişten hazırlanan gider taslağı](gorseller/fis.png)
 
@@ -222,7 +223,7 @@ Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam ye
 
 ## Tarayıcı sürümünden ya da eski sürümden geçiş
 
-Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.10.3, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.3.2 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
+Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.10.3 ve sonrası, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.3.2 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
 
 ## Lisans
 
