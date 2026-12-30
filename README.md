@@ -10,7 +10,7 @@ Sürüm notları ve önceki sürümler [sürümler sayfasında](../../releases).
 
 Bu sayfadaki görüntülerde yer alan firmalar, kişiler, tutarlar ve hesap numaraları uydurmadır.
 
-[Başlarken](#başlarken) · [Hız ve kaynak kullanımı](#hız-ve-kaynak-kullanımı) · [Testler](#testler) · [Özellikler](#özellikler) · [Kayıtlarınızın güvenliği](#kayıtlarınızın-güvenliği)
+[Başlarken](#başlarken) · [Hız ve kaynak kullanımı](#hız-ve-kaynak-kullanımı) · [Testler](#testler) · [Özellikler](#özellikler) · [Yedek](#yedek)
 
 ## Başlarken
 
@@ -44,19 +44,17 @@ Aynı kaynak kod üzerinde 30.12.2026'da yapılan son denetimin sonuçları:
 
 | Test | Kapsam | Sonuç |
 |---|---|---|
-| Birim ve bütünlük testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, parola ve şifreleme, telefonla eşitleme, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 237 test geçti, kalan yok |
-| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 637 kontrol geçti, kalan yok |
+| Birim testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, telefonla eşitleme, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 242 test geçti, kalan yok |
+| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 649 kontrol geçti, kalan yok |
 | Fiş okuma ölçümü | Bilgisayarda hazırlanmış 624 uydurma fişte toplam ve KDV, 1.248 tutar | 679 doğru, 569 boş, yanlış okunan yok |
 | Kod çözümlemesi | Rust'ın clippy aracı | Uyarı yok |
-| Veri sızıntısı taraması | Kaynak kodda ve yayımlanan dosyada izinsiz ağ adresi, pano ya da klavye izleme çağrısı aranması | Bulunmadı |
-| İmza | Yayımlanan dosyanın kendi imzasını doğrulaması | Geçerli |
 | Eski veriden geçiş | Önceki biçimdeki kayıt dosyasının açılması, ilk kayıtta çevrilmesi, geçiş yedeğinin eskisiyle karşılaştırılması | Geçti |
 
-Süre ölçen ya da özel ortam isteyen 7 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme, gerçek fiş fotoğrafı ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi. Bağımsız bir güvenlik denetimi yapılmadı.
+Süre ölçen ya da özel ortam isteyen 7 test bu sayıya girmez. İnternetten kur alma ayrıca gerçek sitelerle denendi ve çalıştı. Gerçek bir telefonla eşitleme, gerçek fiş fotoğrafı ve bankadan indirilmiş gerçek bir ekstre henüz denenmedi.
 
 ## Özellikler
 
-### Çek ve senet
+### Çek ve Senet
 
 Alınan ve verilen çekler ile senetler vade ya da verilme tarihine göre aylara ayrılır. Durum satırdan değiştirilir, kısmi tahsilat ve ödeme girilir.
 
@@ -70,7 +68,7 @@ Firma dökümü, her firmanın alınan ve verilen çeklerini, açık kalan tutar
 
 ![Firma dökümü](gorseller/firma-dokumu.png)
 
-### Cari hesaplar
+### Cari Hesaplar
 
 Her firmanın borcu, alacağı ve bakiyesi hesap ekstresinde görünür. Dövizli hesaplar kendi para biriminde izlenir. Ödeme hatırlatması aynı sayfadan hazırlanır.
 
@@ -88,7 +86,7 @@ Mutabakat mektubu PDF olarak hazırlanır. Firmanın yanıtı, bildirdiği bakiy
 
 ![Cari mutabakat takibi](gorseller/mutabakat.png)
 
-### Fatura ve teklif
+### Fatura ve Teklif
 
 Satış ve alış faturaları, iadeler, teklifler, siparişler ve irsaliyeler kalemleriyle girilir. KDV, iskonto ve tevkifat hesaplanır.
 
@@ -116,7 +114,7 @@ Kira ve abonelik gibi düzenli ödemeler günü gelince listede bekler. Personel
 
 ![Maaşların dahil edildiği gelir gider sayfası](gorseller/gelir-gider.png)
 
-### Nakit akışı
+### Nakit Akışı
 
 Açık çek, senet ve faturalar ile düzenli ödemeler vade ayına göre toplanır ve her ay sonunda ne kalacağı görünür.
 
@@ -134,15 +132,17 @@ Kişinin sayfasında maaş durumu, avansları, izinleri ve dosyaları vardır. �
 
 <img src="gorseller/personel-kisi.png" alt="Kişinin dosyaları ve maaş durumu" width="49%"> <img src="gorseller/maas-odemeleri.png" alt="Bir ayın maaş ödemeleri" width="49%">
 
-### Proje ve maliyet
+### Proje ve Maliyet
 
 Fatura satırları, giderler, stok çıkışları ve maaş ödemeleri projelere yüzde ya da tutar olarak dağıtılır. Sayfa her projenin bütçesini, gelirini, maliyetini ve kârını gösterir.
 
 ![Projelerin bütçe ve kâr tablosu](gorseller/projeler.png)
 
-Sözleşme kalemleri için aylık dönem kaydı açılır, kesinti ve teminat düşülür, kayıt ilgili faturaya bağlanır. Araç giderleri kilometre ya da saat kullanımına göre projelere bölünür. Kredi taksitlerinde anapara, faiz ve masraf ayrı tutulur; ödenen taksit banka hareketiyle eşleştirilir.
+Sözleşme kalemleri için aylık dönem kaydı açılır, kesinti ve teminat düşülür, kayıt ilgili faturaya bağlanır. Projeden vazgeçilirse silinir, gelir gider ve fatura kayıtları durur. Yakıt, bakım ve kira gibi araç giderleri Araçlar sekmesinden girilir, kilometre ya da saat yazılırsa projelere buna göre bölünür. Kredi taksitlerinde anapara, faiz ve masraf ayrı tutulur; ödenen taksit banka hareketiyle eşleştirilir.
 
 <img src="gorseller/sozlesmeler.png" alt="Sözleşmelerin dönem kayıtları" width="49%"> <img src="gorseller/krediler.png" alt="Kredi taksit planı" width="49%">
+
+![Araç giderleri](gorseller/araclar.png)
 
 Barkod okuyucuyla sayım, depolar arası aktarım ve iade yapılır. Koli gibi birimlere çarpan verilir, etiket Code 39 olarak kaydedilir.
 
@@ -178,7 +178,7 @@ Ctrl+K ile açılan pencere firmaları, çekleri, ürünleri, hesapları ve pers
 
 ![Arama penceresi](gorseller/arama.png)
 
-Notlara tarih ve etiket eklenir, etikete göre aranır. Günü gelen not Genel bakış sayfasında görünür.
+Notlara tarih ve etiket eklenir, etikete göre aranır. Günü gelen not Genel Bakış sayfasında görünür.
 
 ![Notlar ve etiketler](gorseller/notlar.png)
 
@@ -190,7 +190,7 @@ Kur elle yazılır ya da düğmeyle güncellenir. Dört saatte bir kendiliğinde
 
 ### Ayarlar ve görünüm
 
-Şirket bilgileri, parola ekranında görünecek şirket logosu, masaüstü kısayolu, yedek ve kayıt seçenekleri Ayarlar'dadır. Performans bölümü programın o anda kullandığı belleği gösterir.
+Şirket bilgileri, açılışta görünecek logo, masaüstü kısayolu, yedek ve kayıt seçenekleri Ayarlar'dadır. Performans bölümü programın o anda kullandığı belleği gösterir.
 
 <img src="gorseller/ayarlar.png" alt="Şirket ayarları" width="49%"> <img src="gorseller/performans.png" alt="Performans bölümü" width="49%">
 
@@ -198,9 +198,9 @@ Açık ve koyu görünüm vardır.
 
 <img src="gorseller/koyu-gorunum.png" alt="Koyu görünümde Genel bakış" width="49%"> <img src="gorseller/notlar-koyu.png" alt="Koyu görünümde notlar" width="49%">
 
-### Ekip ve işlemler (deneme)
+### Ekip ve İşlemler (deneme)
 
-Bu bölüm deneme aşamasındadır, gerçek muhasebe işinde kullanmayın. Parolalı bir şirkette üyelere kendi parolalarıyla açılan paketler verilir, üyelerin önerileri siz onaylayınca kayda geçer. e-Belge kuyruğu yalnız bilgisayarınızda çalışır: entegratöre ya da Gelir İdaresi'ne bağlanmaz, resmî belge üretmez.
+Bu bölüm deneme aşamasındadır, gerçek muhasebe işinde kullanmayın. Üyelere kendi paketleri verilir, üyelerin önerileri siz onaylayınca kayda geçer. e-Belge kuyruğu yalnız bilgisayarınızda çalışır: entegratöre ya da Gelir İdaresi'ne bağlanmaz, resmî belge üretmez.
 
 ![e-Belge kuyruğu denemesi](gorseller/deneme-kuyruk.png)
 
@@ -208,14 +208,7 @@ Kart tahsilatı, pazaryeri siparişi, defter, sabit kıymet, bordro ve üretim s
 
 ![Üretim denemesi](gorseller/deneme-uretim.png)
 
-## Kayıtlarınızın güvenliği
-
-- Kayıtlar hiçbir sunucuya gönderilmez. Program internete yalnız döviz kuru almak için bağlanır; otomatik kur güncellemesi kapalı gelir. WhatsApp hatırlatması seçerseniz mesaj tarayıcınızda açılır, göndermek size kalır.
-- Parola koyarsanız kayıtlar AES-256 ile şifrelenir. Unutulan parola kurtarılamaz.
-- "Çıkış yap" düğmesi kayıtları kapatır ve parola ekranına döner.
-- Program açılırken kendi dosyasının imzasını denetler, değiştirilmiş bir kopya açılmaz.
-
-![Parola ekranı](gorseller/parola-ekrani.png)
+## Yedek
 
 Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam yedek Ayarlar'dan alınır. Yedeğin bir kopyasını başka bir diskte saklayın.
 
@@ -223,7 +216,7 @@ Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam ye
 
 ## Tarayıcı sürümünden ya da eski sürümden geçiş
 
-Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.10.3 ve sonrası, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.3.2 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
+Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.10.5, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.10.4 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
 
 ## Lisans
 
