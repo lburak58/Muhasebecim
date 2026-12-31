@@ -6,11 +6,13 @@ Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, fatu
 
 Sürüm notları ve önceki sürümler [sürümler sayfasında](../../releases).
 
+<a href="#iphone-sürümü"><img src="gorseller/app-store-yakinda.png" alt="iPhone sürümü yakında App Store'da" width="260"></a>
+
 ![Genel bakış sayfası](gorseller/genel-bakis.png)
 
 Bu sayfadaki görüntülerde yer alan firmalar, kişiler, tutarlar ve hesap numaraları uydurmadır.
 
-[Başlarken](#başlarken) · [Hız ve kaynak kullanımı](#hız-ve-kaynak-kullanımı) · [Testler](#testler) · [Özellikler](#özellikler) · [Yedek](#yedek)
+[Başlarken](#başlarken) · [Hız ve kaynak kullanımı](#hız-ve-kaynak-kullanımı) · [Testler](#testler) · [iPhone sürümü](#iphone-sürümü) · [Özellikler](#özellikler) · [Yedek](#yedek)
 
 ## Başlarken
 
@@ -19,6 +21,24 @@ Bu sayfadaki görüntülerde yer alan firmalar, kişiler, tutarlar ve hesap numa
 3. Ayarlar sayfasında şirket bilgilerinizi yazın. Aynı yerden masaüstü kısayolu oluşturabilirsiniz.
 
 Kayıtlar Belgeler içindeki `Muhasebecim` klasöründe durur. Klasör Ayarlar'dan değiştirilir. Program 64 bit Windows 11'de denendi.
+
+## iPhone sürümü
+
+Muhasebecim'in iPhone uygulaması hazırlanıyor. App Store sürümü, tam sürüm çıktığında yayımlanacak. Uygulama yalnız App Store'dan dağıtılacak, bu depoda telefon için kurulum dosyası bulunmaz.
+
+<img src="gorseller/iphone-genel.png" alt="iPhone'da Genel Bakış" width="24%"> <img src="gorseller/iphone-cek.png" alt="iPhone'da çek ve senet listesi" width="24%"> <img src="gorseller/iphone-cari.png" alt="iPhone'da bir firmanın hesabı" width="24%"> <img src="gorseller/iphone-fatura-ve-teklif.png" alt="iPhone'da faturalar ve teklifler" width="24%">
+
+Telefon ve bilgisayar aynı şirketi birlikte kullanır. İki cihazda da aynı bulut klasörünü, örneğin iCloud Drive'daki bir klasörü seçersiniz. Telefonda girilen çek, tahsilat ya da gider bilgisayarda, bilgisayarda girilen kayıt telefonda görünür. İki tarafta ayrı ayrı girilen kayıtlar birleştirilir. Fotoğraf ve dosyalar da aynı klasörden geçer.
+
+Telefon tek başına da kullanılır, şirket doğrudan telefonda kurulabilir. İnternet yalnız eşitleme ve kur güncelleme için gerekir.
+
+<img src="gorseller/iphone-nakit-akisi.png" alt="iPhone'da nakit akışı" width="24%"> <img src="gorseller/iphone-personel.png" alt="iPhone'da personel ve maaşlar" width="24%"> <img src="gorseller/iphone-stok.png" alt="iPhone'da stok listesi" width="24%">
+
+Çek, cari hesap, fatura, stok, kasa, personel, proje ve rapor bölümleri telefonda da vardır. Barkod ve fiş telefonun kamerasıyla okunur. PDF ve Excel dosyaları telefondan paylaşılır.
+
+iPhone uygulamasıyla eşitleme, yayımlanacak bir sonraki Windows sürümüyle gelir. İndirme sayfasındaki 0.10.5 telefon uygulamasıyla eşitlenmez. Eşitleme simülatörde ve bilgisayar programıyla aynı kodu kullanan testlerde çalıştı, gerçek bir iPhone'da henüz denenmedi.
+
+[Gizlilik politikası](https://lburak58.github.io/Muhasebecim/gizlilik/) · [Destek](https://lburak58.github.io/Muhasebecim/destek/)
 
 ## Hız ve kaynak kullanımı
 
