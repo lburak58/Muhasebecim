@@ -48,19 +48,20 @@ Eşitleme iPhone simülatöründe ve otomatik testlerde çalıştı. Gerçek bir
 
 Program Rust ile derlenmiş makine kodudur. İçinde tarayıcı çalıştırmaz, ekran kartına ihtiyaç duymaz. Boşta dururken işlemci kullanmaz.
 
-Aşağıdaki değerler 30.12.2026'da 0.10.3 ile, AMD Ryzen 5 9600X işlemcili bir Windows 11 bilgisayarda ölçüldü. Büyük kayıt sütununda 10.000 çek, 5.000 cari hareket, 2.000 fatura, 1.000 not ve 100 personel vardır.
+Aşağıdaki değerler 31.12.2026'da 0.14.0 ile, AMD Ryzen 5 9600X işlemcili bir Windows 11 bilgisayarda ölçüldü. Büyük kayıt sütununda 10.000 çek, 5.000 cari hareket, 2.000 fatura, 1.000 not ve 100 personel vardır.
 
 | Ölçüm | Yeni başlayan, boş kayıt | Büyük kayıt |
 |---|---|---|
-| Kullanılan bellek | 9,7 MB | 22,7 MB |
+| Kullanılan bellek | 9,8 MB | 22,6 MB |
 | Boşta 12 saniyede harcanan işlemci süresi | 0 ms | 0 ms |
-| Asıl pencerenin görünmesi (5 denemenin ortancası) | 184 ms | 295 ms |
-| Sayfalar arasında geçiş, en uzun | | 23 ms |
-| 10.000 çekte arama | | ortalama 6 ms, en uzun 9 ms |
+| Pencerenin açılması (3 denemenin ortancası) | 141 ms | 221 ms |
+| Sayfalar arasında geçiş, en uzun | | 16 ms |
+| 10.000 çekte arama | | ortalama 5 ms, en uzun 10 ms |
+| Eşitleme açıkken değişiklik olup olmadığına bakma, 30 saniyede bir | | 8 ms |
 
 İndirilen dosya 27 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
 
-Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 42 MB oldu.
+Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 43 MB oldu.
 
 ## Testler
 
