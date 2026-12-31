@@ -2,7 +2,7 @@
 
 Muhasebecim, küçük şirketlerin çek ve senetlerini, cari hesaplarını, faturalarını, stoklarını, kasasını, projelerini ve personelini takip ettiği bir ön muhasebe programıdır. Rust ile yazılmış bir Windows programıdır ve tek dosyadan oluşur. Kurulum ve üyelik istemez, kayıtlar bilgisayarınızda kalır.
 
-### [Muhasebecim'i indir (Windows, 26 MB)](../../releases/latest/download/Muhasebecim.exe)
+### [Muhasebecim'i indir (Windows, 27 MB)](../../releases/latest/download/Muhasebecim.exe)
 
 Sürüm notları ve önceki sürümler [sürümler sayfasında](../../releases).
 
@@ -36,7 +36,11 @@ Telefon tek başına da kullanılır, şirket doğrudan telefonda kurulabilir. �
 
 Çek, cari hesap, fatura, stok, kasa, personel, proje ve rapor bölümleri telefonda da vardır. Barkod ve fiş telefonun kamerasıyla okunur. PDF ve Excel dosyaları telefondan paylaşılır.
 
-iPhone uygulamasıyla eşitleme, yayımlanacak bir sonraki Windows sürümüyle gelir. İndirme sayfasındaki 0.10.5 telefon uygulamasıyla eşitlenmez. Eşitleme simülatörde ve bilgisayar programıyla aynı kodu kullanan testlerde çalıştı, gerçek bir iPhone'da henüz denenmedi.
+Bilgisayar tarafı 0.14.0 ile hazırdır. Ayarlar, Veri ve yedek bölümündeki "iPhone ve öbür cihazlar" kısmından klasör seçilir. Aynı yolla iki bilgisayar da eşitlenir. Şirketin parolası olmalıdır.
+
+![iPhone ve öbür cihazlar ayarı](gorseller/esitleme.png)
+
+Eşitleme iPhone simülatöründe ve otomatik testlerde çalıştı. Gerçek bir iPhone'da ve gerçek bir bulut klasöründe henüz denenmedi.
 
 [Gizlilik politikası](https://lburak58.github.io/Muhasebecim/gizlilik/) · [Destek](https://lburak58.github.io/Muhasebecim/destek/)
 
@@ -54,18 +58,18 @@ Aşağıdaki değerler 30.12.2026'da 0.10.3 ile, AMD Ryzen 5 9600X işlemcili bi
 | Sayfalar arasında geçiş, en uzun | | 23 ms |
 | 10.000 çekte arama | | ortalama 6 ms, en uzun 9 ms |
 
-İndirilen dosya 26 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
+İndirilen dosya 27 MB'tır, yanında başka bir çalışma ortamı kurulmaz.
 
 Bellek uzun kullanımda bir miktar artar. Büyük kayıtta, program kapatılmadan 1.000 kez kayıt ekleme, arama, sayfa değiştirme ve silme yapıldığında bellek 42 MB oldu.
 
 ## Testler
 
-Aynı kaynak kod üzerinde 30.12.2026'da yapılan son denetimin sonuçları:
+Aynı kaynak kod üzerinde 31.12.2026'da 0.14.0 için yapılan son denetimin sonuçları:
 
 | Test | Kapsam | Sonuç |
 |---|---|---|
-| Birim testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, telefonla eşitleme, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 242 test geçti, kalan yok |
-| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 649 kontrol geçti, kalan yok |
+| Birim testleri | Para ve KDV hesabı, tahsilat dağıtımı, banka ekstresi okuma, cihazlar arası eşitleme, çıktı şablonları, işlem geçmişi, proje dağıtımı, yedek ve veri biçimi | 294 test geçti, kalan yok |
+| Arayüz senaryosu | Program açılır, formlar doldurulur, kayıtlar eklenir, değiştirilir, silinir ve geri alınır; ekrandaki sonuç denetlenir | 676 kontrol geçti, kalan yok |
 | Fiş okuma ölçümü | Bilgisayarda hazırlanmış 624 uydurma fişte toplam ve KDV, 1.248 tutar | 679 doğru, 569 boş, yanlış okunan yok |
 | Kod çözümlemesi | Rust'ın clippy aracı | Uyarı yok |
 | Eski veriden geçiş | Önceki biçimdeki kayıt dosyasının açılması, ilk kayıtta çevrilmesi, geçiş yedeğinin eskisiyle karşılaştırılması | Geçti |
@@ -184,6 +188,20 @@ KDV özeti, gelir ve gider, alacak, borç, firmalara satış, ürün satışlar�
 
 <img src="gorseller/rapor-kdv.png" alt="KDV özeti raporu" width="49%"> <img src="gorseller/rapor-urun.png" alt="Ürün satışları raporu" width="49%">
 
+### Çıktı şablonları
+
+PDF ve Excel dosyalarının düzenini Ayarlar'daki "Çıktı şablonları" bölümünde siz belirlersiniz. Dosya adına başlık, şirket, dönem, tarih ve saat konabilir. Şirket adresi, telefon, vergi bilgisi, IBAN, sayfa numarası, imza yerleri ve sayfa altı yazısı tek tek açılıp kapatılır. Sağdaki önizleme yaptığınız değişikliği gösterir.
+
+![Çıktı şablonunu düzenleme](gorseller/sablon.png)
+
+Her sayfanın çıktısında yer alacak bölümler, Excel sekmeleri ve sütunlar ayrı ayrı seçilir.
+
+![Şablonda bölüm ve sütun seçimi](gorseller/sablon-sutunlar.png)
+
+Birden çok şablon saklanır, PDF ve Excel için farklı şablon kullanılabilir. Aşağıdaki belge yukarıdaki şablonla alındı. Şablon seçmezseniz çıktılar programın kendi düzeniyle hazırlanır.
+
+![Şablonla hazırlanan PDF](gorseller/sablon-ciktisi.png)
+
 ### Dönem kilidi, müşavir paketi ve işlem geçmişi
 
 Kapatılan ayın kayıtları düzenlenemez ve silinemez. Ayı yeniden açmak için gerekçe yazılır. Seçilen ayın belgeleri, banka hareketleri ve eksik listesi, mali müşavire verilmek üzere iki Excel dosyası ve bir PDF özetle tek ZIP dosyasında toplanır. Program bu dosyayı kendiliğinden göndermez.
@@ -236,7 +254,7 @@ Program her gün otomatik yedek alır. Fotoğraf ve dosyaları da içeren tam ye
 
 ## Tarayıcı sürümünden ya da eski sürümden geçiş
 
-Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.10.5, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.10.4 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
+Tarayıcı sürümünden aldığınız yedeği "Yedekten yükle" ile açın. 0.14.0, veri dosyasını ilk kayıtta yeni biçime çevirir ve değiştirmeden önce eski dosyanın bir kopyasını aynı klasöre bırakır. 0.10.5 ve önceki sürümler yeni dosyayı açamaz. Geçmeden önce eski sürümde tam yedek alın.
 
 ## Lisans
 
