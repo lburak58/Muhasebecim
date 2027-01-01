@@ -9,8 +9,13 @@ on:
         type: choice
         options: [kontrol, derle, yukle]
         default: kontrol
+      test:
+        description: derle için tek test adı (boşsa hepsi)
+        type: string
+        default: ''
 permissions: {}
-concurrency: app-store
+# Yüklemeler sıraya girer, denemeler aynı anda çalışabilir.
+concurrency: ${{ inputs.adim == 'yukle' && 'app-store' || github.run_id }}
 jobs:
   calis:
     if: github.ref == 'refs/heads/main'
@@ -58,6 +63,7 @@ jobs:
           xcodegen generate > /dev/null
       - name: Derle ve simülatörde dene
         if: inputs.adim == 'derle'
+        env: { TEST: "${{ inputs.test }}" }
         run: |
           G="$RUNNER_TEMP/gunluk.txt"
           # Günlük herkese açıktır: yalnız sonuç ve hata satırlarının kısası yazılır.
@@ -66,9 +72,9 @@ jobs:
           SDK=$(plutil -extract DTSDKName raw Muhasebecim.xcarchive/Products/Applications/Muhasebecim.app/Info.plist); echo "SDK: $SDK"
           [ "$(echo "$SDK" | tr -dc '0-9.' | cut -d. -f1)" -ge 27 ] || { echo "::error::SDK 27'den eski"; exit 1; }
           CIHAZ=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x['udid'],x['name']) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; m=[x for x in l if x[2].endswith('Pro Max')]; c=sorted(m or l)[-1]; print(c[0].split('.')[-1], c[2], file=sys.stderr); print(c[1])")
-          if xcodebuild test -project Muhasebecim.xcodeproj -scheme Muhasebecim -destination "id=$CIHAZ" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then s=0; else s=1; fi
+          if xcodebuild test -project Muhasebecim.xcodeproj -scheme Muhasebecim -destination "id=$CIHAZ" -parallel-testing-enabled NO ${TEST:+"-only-testing:Testler/EkranTestleri/$TEST"} CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then s=0; else s=1; fi
           grep -E "^Test Case .*(passed|failed)|Executed .* tests" "$G" | sort -u | cut -c1-160 || true
-          [ "$s" = 0 ] && echo "Testler: tamam" || { echo "Testler: olmadı"; hata; exit 1; }
+          [ "$s" = 0 ] && echo "Testler: tamam" || { echo "Testler: olmadı"; hata; grep -E "^ +t = " "$G" | grep -B8 -iE "timed out|failed|failure" | cut -c1-160 | tail -20; exit 1; }
       - name: Arşivle ve yükle
         if: inputs.adim == 'yukle'
         env:
