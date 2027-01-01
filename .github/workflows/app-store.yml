@@ -7,15 +7,16 @@ on:
       adim:
         description: Ne yapılsın?
         type: choice
-        options: [kontrol, yukle]
+        options: [kontrol, derle, yukle]
         default: kontrol
 permissions: {}
 concurrency: app-store
 jobs:
   calis:
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-latest
-    timeout-minutes: 40
+    # Nisan 2027'den sonra App Store yalnız Xcode 27 ve üstüyle derlenen paketi alır.
+    runs-on: xcode-27
+    timeout-minutes: 60
     env:
       DEPO: lburak58/Muhasebecim-iPhone
     steps:
@@ -37,16 +38,16 @@ jobs:
           if [ -n "$DEPO_OKUMA" ]; then
             GH_TOKEN="$DEPO_OKUMA" gh release view cekirdek -R "$DEPO" --json name > /dev/null 2>&1 && echo "Uygulama deposu okunuyor" || { echo "::error::DEPO_OKUMA uygulama deposunu okuyamıyor"; exit 1; }
           fi
-          if [ "$ADIM" = yukle ] && [ "$eksik" = 1 ]; then echo "::error::Eksik ayar var"; exit 1; fi
+          if [ "$ADIM" != kontrol ] && [ "$eksik" = 1 ]; then echo "::error::Eksik ayar var"; exit 1; fi
       - name: Uygulamayı al
-        if: inputs.adim == 'yukle'
+        if: inputs.adim != 'kontrol'
         uses: actions/checkout@v4
         with:
           repository: ${{ env.DEPO }}
           token: ${{ secrets.DEPO_OKUMA }}
           persist-credentials: false
       - name: Çekirdek kitaplığını al
-        if: inputs.adim == 'yukle'
+        if: inputs.adim != 'kontrol'
         env: { GH_TOKEN: "${{ secrets.DEPO_OKUMA }}" }
         run: |
           gh release download cekirdek -p kopru.zip -R "$DEPO"
@@ -55,6 +56,19 @@ jobs:
           xcodebuild -create-xcframework -library Kopru/cihaz/libkopru.a -headers Kopru/baslik -library Kopru/simulator/libkopru.a -headers Kopru/baslik -output Kopru/Kopru.xcframework > /dev/null
           which xcodegen > /dev/null || brew install --quiet xcodegen > /dev/null 2>&1
           xcodegen generate > /dev/null
+      - name: Derle ve simülatörde dene
+        if: inputs.adim == 'derle'
+        run: |
+          G="$RUNNER_TEMP/gunluk.txt"
+          # Günlük herkese açıktır: yalnız sonuç ve hata satırlarının kısası yazılır.
+          hata() { grep -E "error:" "$G" | sed -E 's#/[^ ]*/##g' | sort -u | cut -c1-220 | head -20; }
+          if xcodebuild archive -project Muhasebecim.xcodeproj -scheme Muhasebecim -configuration Release -destination "generic/platform=iOS" -archivePath Muhasebecim.xcarchive CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then echo "Arşiv: tamam"; else echo "Arşiv: olmadı"; hata; exit 1; fi
+          SDK=$(plutil -extract DTSDKName raw Muhasebecim.xcarchive/Products/Applications/Muhasebecim.app/Info.plist); echo "SDK: $SDK"
+          [ "$(echo "$SDK" | tr -dc '0-9.' | cut -d. -f1)" -ge 27 ] || { echo "::error::SDK 27'den eski"; exit 1; }
+          CIHAZ=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x['udid'],x['name']) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; m=[x for x in l if x[2].endswith('Pro Max')]; c=sorted(m or l)[-1]; print(c[0].split('.')[-1], c[2], file=sys.stderr); print(c[1])")
+          if xcodebuild test -project Muhasebecim.xcodeproj -scheme Muhasebecim -destination "id=$CIHAZ" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then s=0; else s=1; fi
+          grep -E "^Test Case .*(passed|failed)|Executed .* tests" "$G" | sort -u | cut -c1-160 || true
+          [ "$s" = 0 ] && echo "Testler: tamam" || { echo "Testler: olmadı"; hata; exit 1; }
       - name: Arşivle ve yükle
         if: inputs.adim == 'yukle'
         env:
