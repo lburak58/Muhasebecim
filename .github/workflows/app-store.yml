@@ -1,0 +1,83 @@
+name: App Store'a yükle
+# Yalnız elle başlar. Uygulamanın kodu gizli depodan okunur; burada dosya ya da çıktı bırakılmaz.
+# Yüklenen sürüm App Store Connect'te incelemeye ayrıca gönderilir.
+on:
+  workflow_dispatch:
+    inputs:
+      adim:
+        description: Ne yapılsın?
+        type: choice
+        options: [kontrol, yukle]
+        default: kontrol
+permissions: {}
+concurrency: app-store
+jobs:
+  calis:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      DEPO: lburak58/Muhasebecim-iPhone
+    steps:
+      - name: Ayarları kontrol et
+        env:
+          ASC_ANAHTAR: ${{ secrets.ASC_ANAHTAR }}
+          ASC_ANAHTAR_NO: ${{ secrets.ASC_ANAHTAR_NO }}
+          ASC_YAYINCI_NO: ${{ secrets.ASC_YAYINCI_NO }}
+          APPLE_TAKIM: ${{ secrets.APPLE_TAKIM }}
+          DEPO_OKUMA: ${{ secrets.DEPO_OKUMA }}
+          ADIM: ${{ inputs.adim }}
+        run: |
+          xcodebuild -version
+          eksik=0
+          for a in ASC_ANAHTAR ASC_ANAHTAR_NO ASC_YAYINCI_NO APPLE_TAKIM DEPO_OKUMA; do
+            if [ -n "${!a}" ]; then echo "$a girilmiş"; else echo "$a eksik"; eksik=1; fi
+          done
+          case "$ASC_ANAHTAR" in "" | *"BEGIN PRIVATE KEY"*) ;; *) echo "::error::ASC_ANAHTAR .p8 dosyasının tamamı olmalı, BEGIN satırı da dahil"; exit 1 ;; esac
+          if [ -n "$DEPO_OKUMA" ]; then
+            GH_TOKEN="$DEPO_OKUMA" gh release view cekirdek -R "$DEPO" --json name > /dev/null 2>&1 && echo "Uygulama deposu okunuyor" || { echo "::error::DEPO_OKUMA uygulama deposunu okuyamıyor"; exit 1; }
+          fi
+          if [ "$ADIM" = yukle ] && [ "$eksik" = 1 ]; then echo "::error::Eksik ayar var"; exit 1; fi
+      - name: Uygulamayı al
+        if: inputs.adim == 'yukle'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DEPO }}
+          token: ${{ secrets.DEPO_OKUMA }}
+          persist-credentials: false
+      - name: Çekirdek kitaplığını al
+        if: inputs.adim == 'yukle'
+        env: { GH_TOKEN: "${{ secrets.DEPO_OKUMA }}" }
+        run: |
+          gh release download cekirdek -p kopru.zip -R "$DEPO"
+          unzip -q kopru.zip -d Kopru
+          mkdir -p Kopru/baslik && cp Kopru/kopru.h Kopru/module.modulemap Kopru/baslik/
+          xcodebuild -create-xcframework -library Kopru/cihaz/libkopru.a -headers Kopru/baslik -library Kopru/simulator/libkopru.a -headers Kopru/baslik -output Kopru/Kopru.xcframework > /dev/null
+          which xcodegen > /dev/null || brew install --quiet xcodegen > /dev/null 2>&1
+          xcodegen generate > /dev/null
+      - name: Arşivle ve yükle
+        if: inputs.adim == 'yukle'
+        env:
+          ANAHTAR: ${{ secrets.ASC_ANAHTAR }}
+          NO: ${{ secrets.ASC_ANAHTAR_NO }}
+          YAYINCI: ${{ secrets.ASC_YAYINCI_NO }}
+          TAKIM: ${{ secrets.APPLE_TAKIM }}
+        run: |
+          K="$RUNNER_TEMP/asc.p8"; (umask 077; printf '%s\n' "$ANAHTAR" > "$K"); trap 'rm -f "$K"' EXIT
+          KIMLIK=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$NO" -authenticationKeyIssuerID "$YAYINCI")
+          # Günlük herkese açıktır: yalnız hata satırlarının kısası yazılır.
+          calis() {
+            local ad="$1"; shift
+            if "$@" > "$RUNNER_TEMP/gunluk.txt" 2>&1; then echo "$ad: tamam"; else
+              echo "$ad: olmadı"
+              grep -E "error:|ERROR ITMS|Error " "$RUNNER_TEMP/gunluk.txt" | sed -E 's#/[^ ]*/##g; s/[[:alnum:]._%+-]+@[[:alnum:].-]+/(e-posta)/g; s/(Distribution|Development): [^(]*/\1: /g' | sort -u | cut -c1-220 | head -12
+              return 1
+            fi
+          }
+          calis Arşiv xcodebuild archive -project Muhasebecim.xcodeproj -scheme Muhasebecim -configuration Release -destination "generic/platform=iOS" -archivePath Muhasebecim.xcarchive DEVELOPMENT_TEAM="$TAKIM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${KIMLIK[@]}"
+          cat > yukle.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TAKIM</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          P
+          calis Yükleme xcodebuild -exportArchive -archivePath Muhasebecim.xcarchive -exportOptionsPlist yukle.plist -exportPath cikti "${KIMLIK[@]}"
