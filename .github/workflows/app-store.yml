@@ -10,7 +10,7 @@ on:
         options: [kontrol, derle, yukle]
         default: kontrol
       test:
-        description: derle için tek test adı (boşsa hepsi)
+        description: derle için test adları, boşlukla ayrılır (boşsa hepsi)
         type: string
         default: ''
 permissions: {}
@@ -25,6 +25,11 @@ jobs:
     env:
       DEPO: lburak58/Muhasebecim-iPhone
     steps:
+      # Makinedeki en yeni kararlı Xcode; deneme ve aday sürümler alınmaz.
+      - name: Xcode'u seç
+        run: |
+          X=$(for a in /Applications/Xcode_2*.app; do realpath "$a"; done | grep -viE "candidate|beta" | sort -uV | tail -1)
+          [ -d "$X" ] && echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"
       - name: Ayarları kontrol et
         env:
           ASC_ANAHTAR: ${{ secrets.ASC_ANAHTAR }}
@@ -71,10 +76,12 @@ jobs:
           if xcodebuild archive -project Muhasebecim.xcodeproj -scheme Muhasebecim -configuration Release -destination "generic/platform=iOS" -archivePath Muhasebecim.xcarchive CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then echo "Arşiv: tamam"; else echo "Arşiv: olmadı"; hata; exit 1; fi
           SDK=$(plutil -extract DTSDKName raw Muhasebecim.xcarchive/Products/Applications/Muhasebecim.app/Info.plist); echo "SDK: $SDK"
           [ "$(echo "$SDK" | tr -dc '0-9.' | cut -d. -f1)" -ge 27 ] || { echo "::error::SDK 27'den eski"; exit 1; }
-          CIHAZ=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x['udid'],x['name']) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; m=[x for x in l if x[2].endswith('Pro Max')]; c=sorted(m or l)[-1]; print(c[0].split('.')[-1], c[2], file=sys.stderr); print(c[1])")
-          if xcodebuild test -project Muhasebecim.xcodeproj -scheme Muhasebecim -destination "id=$CIHAZ" -parallel-testing-enabled NO ${TEST:+"-only-testing:Testler/EkranTestleri/$TEST"} CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then s=0; else s=1; fi
+          CIHAZ=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x['udid'],x['name']) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; s='iOS-'+'$SDK'.replace('iphoneos','').replace('.','-'); l=[x for x in l if x[0].endswith(s)] or l; m=[x for x in l if x[2].endswith('Pro Max')]; c=sorted(m or l)[-1]; print(c[0].split('.')[-1], c[2], file=sys.stderr); print(c[1])")
+          SECILEN=(); for t in $TEST; do SECILEN+=("-only-testing:Testler/EkranTestleri/$t"); done
+          xcrun simctl bootstatus "$CIHAZ" -b > /dev/null 2>&1 || echo "Simülatör açılışı hata verdi"
+          if xcodebuild test -project Muhasebecim.xcodeproj -scheme Muhasebecim -destination "id=$CIHAZ" -parallel-testing-enabled NO ${SECILEN[@]+"${SECILEN[@]}"} CODE_SIGNING_ALLOWED=NO > "$G" 2>&1; then s=0; else s=1; fi
           grep -E "^Test Case .*(passed|failed)|Executed .* tests" "$G" | sort -u | cut -c1-160 || true
-          [ "$s" = 0 ] && echo "Testler: tamam" || { echo "Testler: olmadı"; hata; grep -E "^ +t = " "$G" | grep -B8 -iE "timed out|failed|failure" | cut -c1-160 | tail -20; exit 1; }
+          [ "$s" = 0 ] && echo "Testler: tamam" || { echo "Testler: olmadı"; hata; grep -E "^ +t = " "$G" | grep -B8 -iE "timed out|failed|failure" | cut -c1-160 | tail -20; grep -q "error:" "$G" || tail -15 "$G" | sed -E 's#/[^ ]*/##g' | cut -c1-220; exit 1; }
       - name: Arşivle ve yükle
         if: inputs.adim == 'yukle'
         env:
